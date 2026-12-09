@@ -27,16 +27,20 @@ def req(path: str, data: dict | None = None) -> tuple[int, dict]:
 
 
 def main():
-    # 1. Homepage, Welcome landing page & Health
+    # 1. Landing page (/), Workspace (/app), Backward-compat (/welcome -> /) & Health
     with urllib.request.urlopen(BASE + "/", timeout=5) as resp:
+        assert resp.status == 200
+        lhtml = resp.read().decode("utf-8")
+        assert "Exceptional dining begins behind the scenes." in lhtml
+        assert "/app" in lhtml
+    with urllib.request.urlopen(BASE + "/app", timeout=5) as resp:
         assert resp.status == 200
         html = resp.read().decode("utf-8")
         assert "Reservé" in html
     with urllib.request.urlopen(BASE + "/welcome", timeout=5) as resp:
         assert resp.status == 200
-        whtml = resp.read().decode("utf-8")
-        assert "The Art of Dining, Perfected." in whtml
-    print("[PASS] Homepage (/) and Welcome landing page (/welcome) load cleanly")
+        assert "Exceptional dining begins behind the scenes." in resp.read().decode("utf-8")
+    print("[PASS] Landing (/), Workspace (/app), and /welcome redirect load cleanly")
 
     code, health = req("/api/health")
     assert code == 200, f"Health failed: {health}"

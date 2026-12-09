@@ -13,7 +13,7 @@ from pathlib import Path
 
 from bson import ObjectId
 from bson.json_util import dumps
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, redirect, render_template, request
 import mysql.connector as mysql
 from pymongo import MongoClient
 
@@ -116,13 +116,18 @@ def get_mongo_db():
 
 
 @app.get("/")
-def home():
+def landing():
+    return render_template("welcome.html")
+
+
+@app.get("/app")
+def workspace():
     return render_template("index.html", catalog=SQL_CATALOG, tables=TABLES, views=VIEWS)
 
 
 @app.get("/welcome")
-def welcome():
-    return render_template("welcome.html")
+def welcome_redirect():
+    return redirect("/", code=302)
 
 
 @app.get("/api/health")

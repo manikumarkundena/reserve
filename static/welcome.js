@@ -1,126 +1,83 @@
-/* Reservé — Landing Page Interactivity */
+/* Reservé — Landing Experience V2 Choreography */
 (function () {
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  // Scroll Reveal
-  const els = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add('visible');
-          io.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    els.forEach(el => io.observe(el));
-  } else {
-    els.forEach(el => el.classList.add('visible'));
+  const nav = document.getElementById('mainNav');
+  if (nav) {
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 12);
+    }, { passive: true });
   }
 
-  // Product Showcase
-  const CAPS = [
+  const STAGES = [
     {
-      title: 'Reservation Orchestration',
-      sub: 'Guided booking lifecycle & state machine',
-      desc: 'Create validated reservations via CreateReservation(), assign eligible tables with row-level locking, and transition through Pending → Confirmed → Seated → Completed or Cancelled with full audit logging.',
-      sql: "CALL CreateReservation(customer_id, restaurant_id, start_time, end_time, party_size);\nCALL AssignTable(reservation_id, table_id);",
-      href: '/?page=Reservations',
-      cta: 'Open Reservations →',
+      badge: '1 · Reservation Received',
+      title: 'Meera Nair · Party of 4 · 19:30–21:00',
+      desc: 'Request validated against operating hours and party capacity.',
+      ringFill: '#1F4A3E',
+      ringStroke: '#A7B9A8',
+      t2Label: '4 SEATS · CHECKING',
     },
     {
-      title: 'Real-Time Table Availability',
-      sub: 'Half-open interval conflict detection',
-      desc: 'Back-to-back bookings never collide falsely. A table booked from 18:00 to 19:00 remains immediately available at 19:00 using strict inequality interval checks.',
-      sql: "WHERE r.status IN ('Confirmed', 'Seated')\n  AND r.start_time < requested_end\n  AND r.end_time > requested_start",
-      href: '/?page=Dining+floor',
-      cta: 'Inspect Availability →',
+      badge: '2 · Eligible Table Identified',
+      title: 'Table T2 · Round 4-Top · Window Bay',
+      desc: 'Correlated NOT EXISTS confirms zero overlapping Confirmed or Seated bookings.',
+      ringFill: '#245849',
+      ringStroke: '#C8A96B',
+      t2Label: 'ELIGIBLE ✓',
     },
     {
-      title: 'Interactive Dining Floor',
-      sub: 'Shape-aware tables & details drawer',
-      desc: 'Filter by restaurant, date, time window, minimum seating capacity, and availability status. Click any table to inspect its active reservation in a slide-over drawer.',
-      sql: "SELECT t.*, CASE WHEN EXISTS (...) THEN 'Reserved' ELSE 'Available' END availability\nFROM DiningTable t WHERE restaurant_id = ?;",
-      href: '/?page=Dining+floor',
-      cta: 'Open Dining Floor →',
+      badge: '3 · Table Allocated (Row-Locked)',
+      title: 'AssignTable(reservation_id, T2) Committed',
+      desc: 'DiningTable row locked FOR UPDATE; Reservation status updated to Confirmed.',
+      ringFill: '#3B2F1D',
+      ringStroke: '#C8A96B',
+      t2Label: 'RESERVED',
     },
     {
-      title: 'Guest Profiles & Preferences',
-      sub: '1:1 shared-PK profile automation',
-      desc: 'Registering a customer fires the CreateCustomerProfile AFTER INSERT trigger, guaranteeing every guest has a 1:1 profile for seating, dietary preferences, and VIP tier.',
-      sql: "CREATE TRIGGER CreateCustomerProfile AFTER INSERT ON Customer\nFOR EACH ROW INSERT INTO CustomerProfile(customer_id) VALUES (NEW.id);",
-      href: '/?page=Customers',
-      cta: 'Open Customers →',
+      badge: '4 · Guest Seated',
+      title: 'Meera Nair Seated at Table T2',
+      desc: 'Host marks arrival; AuditReservationStatus logs Confirmed → Seated.',
+      ringFill: '#462424',
+      ringStroke: '#E08B8B',
+      t2Label: 'OCCUPIED',
     },
     {
-      title: 'Restaurant Analytics',
-      sub: 'Live KPIs, cancellation rates & utilization',
-      desc: 'Compare restaurant booking volumes, demo deposit revenue, multi-restaurant repeat guests, and peak table utilization directly from SQL views and aggregate queries.',
-      sql: "SELECT rt.name, COUNT(r.id) bookings, ROUND(100.0 * SUM(r.status='Cancelled') / NULLIF(COUNT(r.id),0), 2) cancel_pct\nFROM Restaurant rt LEFT JOIN Reservation r ON r.restaurant_id = rt.id GROUP BY rt.id;",
-      href: '/?page=Analytics',
-      cta: 'View Analytics →',
-    },
-    {
-      title: 'SQL & MongoDB Intelligence',
-      sub: '21 SQL demos, sandboxed TCL & PyMongo',
-      desc: 'Run parameterized SQL demonstrations, transaction COMMIT/ROLLBACK sandboxes, EXPLAIN index plans, and MongoDB CRUD & aggregation pipelines side by side.',
-      sql: "EXPLAIN SELECT id, start_time FROM Reservation WHERE restaurant_id = 1 AND start_time >= CURRENT_DATE;",
-      href: '/?page=SQL+Lab',
-      cta: 'Launch SQL Lab →',
+      badge: '5 · Service Completed',
+      title: 'Table T2 Released for Next Seating',
+      desc: 'Service closed cleanly; historical audit and payment records preserved.',
+      ringFill: '#1F4A3E',
+      ringStroke: '#A7B9A8',
+      t2Label: 'AVAILABLE',
     },
   ];
 
-  let activeCap = 0;
-  function renderShowcase() {
-    const list = document.getElementById('capList');
-    const detail = document.getElementById('capDetail');
-    if (!list || !detail) return;
-    list.innerHTML = CAPS.map((c, i) => `
-      <button class="w-cap-btn ${i === activeCap ? 'active' : ''}" data-cap="${i}" type="button">
-        <strong>${esc(c.title)}</strong>
-        <small>${esc(c.sub)}</small>
-      </button>`).join('');
-    const cur = CAPS[activeCap];
-    detail.innerHTML = `
-      <h3>${esc(cur.title)}</h3>
-      <p>${esc(cur.desc)}</p>
-      <pre class="w-code">${esc(cur.sql)}</pre>
-      <a href="${esc(cur.href)}" class="w-link">${esc(cur.cta)}</a>`;
-    list.querySelectorAll('[data-cap]').forEach(b => b.addEventListener('click', () => {
-      activeCap = Number(b.dataset.cap);
-      renderShowcase();
-    }));
-  }
-  renderShowcase();
+  let idx = 0;
+  const badgeEl = document.getElementById('stageBadge');
+  const titleEl = document.getElementById('stageTitle');
+  const descEl = document.getElementById('stageDesc');
+  const ringEl = document.getElementById('t2Ring');
+  const labelEl = document.getElementById('t2Label');
+  const pills = document.querySelectorAll('[data-stage]');
 
-  // Live Dining Floor Spotlight
-  async function loadSpotlight(slot) {
-    const grid = document.getElementById('welcomeFloorGrid');
-    const summary = document.getElementById('welcomeFloorSummary');
-    if (!grid) return;
-    const [s, e] = slot.split('-');
-    const today = new Date().toLocaleDateString('en-CA');
-    try {
-      const res = await fetch(`/api/floor?restaurant=1&start=${today}%20${s}:00&end=${today}%20${e}:00`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Unable to load floor');
-      grid.innerHTML = data.rows.map(t => `
-        <div class="w-tile ${esc(t.shape)} ${esc(t.availability)}">
-          <strong>T${t.table_number}</strong>
-          <span>${t.capacity} seats · ${esc(t.shape)}</span>
-          <span style="margin-top:4px;font-weight:600">${esc(t.availability)}</span>
-        </div>`).join('');
-      const avail = data.rows.filter(t => t.availability === 'Available').length;
-      if (summary) summary.textContent = `Olive Kitchen (${today} · ${slot}): ${avail} of ${data.rows.length} tables available`;
-    } catch (err) {
-      grid.innerHTML = `<p class="w-muted">${esc(err.message)}</p>`;
+  function applyStage(i) {
+    idx = i;
+    const s = STAGES[i];
+    if (badgeEl) badgeEl.textContent = s.badge;
+    if (titleEl) titleEl.textContent = s.title;
+    if (descEl) descEl.textContent = s.desc;
+    if (ringEl) {
+      ringEl.setAttribute('fill', s.ringFill);
+      ringEl.setAttribute('stroke', s.ringStroke);
     }
+    if (labelEl) labelEl.textContent = s.t2Label;
+    pills.forEach(p => p.classList.toggle('active', Number(p.dataset.stage) === i));
   }
 
-  document.querySelectorAll('[data-slot]').forEach(btn => btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-slot]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    loadSpotlight(btn.dataset.slot);
-  }));
-  loadSpotlight('19:00-20:30');
+  pills.forEach(p => p.addEventListener('click', () => applyStage(Number(p.dataset.stage))));
+
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduced) {
+    setInterval(() => {
+      applyStage((idx + 1) % STAGES.length);
+    }, 3200);
+  }
 })();

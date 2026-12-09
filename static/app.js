@@ -1007,31 +1007,36 @@
       const h = await api('health');
       refreshHealthPills();
       openDrawer(
-        'SYSTEM HEALTH',
+        'SYSTEM HEALTH & DEMO SETUP',
         'Database Connectivity',
         `<div class="card"><h3>MySQL 8.0 (${esc(h.mysql.database)})</h3>
            <p>${h.mysql.connected ? `<span class="badge ok">Connected</span> · ${h.mysql.tables_and_views} relations · ${h.mysql.views} views · ${h.mysql.triggers} triggers · ${h.mysql.procedures} procedures` : `<span class="badge err">Disconnected</span> ${esc(h.mysql.error)}`}</p>
          </div>
          <div class="card"><h3>MongoDB (${esc(h.mongodb.database)})</h3>
            <p>${h.mongodb.connected ? `<span class="badge ok">Connected (v${esc(h.mongodb.version)})</span> · Collections: ${esc((h.mongodb.collections || []).join(', ') || 'none yet')}` : `<span class="badge err">Unavailable</span> ${esc(h.mongodb.error)}`}</p>
+         </div>
+         <div class="card" style="background:var(--ivory)">
+           <h3>Local Demo Administration</h3>
+           <p class="muted">Safely apply idempotent schema updates and insert sample demonstration records if missing (never erases existing data).</p>
+           <button id="drawerMigrateSeed" class="btn primary btn-sm" type="button">Run Idempotent Migrate &amp; Seed</button>
          </div>`
       );
+      $('#drawerMigrateSeed')?.addEventListener('click', () => {
+        confirmModal(
+          'Run Idempotent Migration & Demo Seed?',
+          'Safely adds any missing schema columns/routines without erasing existing data, and inserts sample demo records if missing.',
+          async () => {
+            try {
+              await api('migrate', { seed: true });
+              toast('Migration & demo seed completed');
+              refreshHealthPills();
+              closeDrawer();
+              renderPage();
+            } catch (err) { toast(err.message, true); }
+          }
+        );
+      });
     } catch (err) { toast(err.message, true); }
-  });
-
-  $('#btnSeedDemo')?.addEventListener('click', () => {
-    confirmModal(
-      'Run Idempotent Migration & Demo Seed?',
-      'Safely adds any missing schema columns/routines without erasing existing data, and inserts sample demo records if missing.',
-      async () => {
-        try {
-          const r = await api('migrate', { seed: true });
-          toast('Migration & demo seed completed');
-          refreshHealthPills();
-          renderPage();
-        } catch (err) { toast(err.message, true); }
-      }
-    );
   });
 
   refreshHealthPills();
