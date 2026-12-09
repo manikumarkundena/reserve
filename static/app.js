@@ -35,6 +35,8 @@
     erMode: 'compact',
     demoMode: 'fast',
     overviewFilter: { restaurant_id: '', date: new Date().toLocaleDateString('en-CA') },
+    resFilter: { search: '', status: 'All', restaurant: 'All', page: 1 },
+    custFilter: { search: '', page: 1 },
     version: 0,
   };
 
@@ -129,15 +131,19 @@
     }
     const columns = cols || Object.keys(rows[0]);
     const statusCols = new Set(['status', 'payment_status', 'availability', 'vip_tier']);
+    const numCols = new Set(['id', 'bookings', 'confirmed_bookings', 'party_size', 'table_number', 'capacity', 'change_no', 'reservation_id', 'customer_id', 'restaurant_id', 'table_id', 'distinct_restaurants', 'total_bookings', 'total_reservations', 'confirmed_count', 'assignment_count', 'cancelled_count']);
+    const moneyCols = new Set(['total_revenue', 'amount', 'paid_revenue']);
     return `
       <div class="table-wrap">
         <table>
-          <thead><tr>${columns.map(c => `<th data-sort="${esc(c)}" style="${opts.sortable ? 'cursor:pointer' : ''}">${esc(c)}${opts.sortCol === c ? (opts.sortDir === 'ASC' ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
+          <thead><tr>${columns.map(c => `<th data-sort="${esc(c)}" style="${opts.sortable ? 'cursor:pointer;' : ''}${numCols.has(c) || moneyCols.has(c) ? 'text-align:right;' : ''}">${esc(c)}${opts.sortCol === c ? (opts.sortDir === 'ASC' ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
           <tbody>
             ${rows.map(r => `<tr>${columns.map(c => {
               const v = r[c];
               if (v === null || v === undefined) return '<td><span class="badge null-val">NULL</span></td>';
               if (statusCols.has(c)) return `<td>${badge(v)}</td>`;
+              if (moneyCols.has(c)) return `<td style="text-align:right;font-variant-numeric:tabular-nums">₹${Number(v).toLocaleString('en-IN')}</td>`;
+              if (numCols.has(c)) return `<td style="text-align:right;font-variant-numeric:tabular-nums">${esc(v)}</td>`;
               return `<td>${esc(v)}</td>`;
             }).join('')}</tr>`).join('')}
           </tbody>
@@ -247,14 +253,16 @@
             </div>
             <div class="card">
               <div class="card-head">
-                <div><h2>Recent Audit Activity</h2><p>Auto-logged by AuditReservationStatus trigger</p></div>
+                <div><h2>Recent Audit Activity</h2><p>Latest 5 status transitions logged by trigger</p></div>
+                <button class="btn secondary btn-sm" id="btnViewAllAudit">View All →</button>
               </div>
-              ${renderTable(d.audit, ['reservation_id', 'change_no', 'customer', 'old_status', 'new_status', 'changed_at'])}
+              ${renderTable(d.audit.slice(0, 5), ['reservation_id', 'change_no', 'customer', 'old_status', 'new_status', 'changed_at'])}
             </div>
           </div>`;
 
         if (token !== state.version) return;
         content.innerHTML = html;
+        $('#btnViewAllAudit')?.addEventListener('click', () => { state.relation = 'ReservationAudit'; state.page = 'Records'; renderPage(); });
         $('#overviewFilterForm')?.addEventListener('submit', e => {
           e.preventDefault();
           const fd = Object.fromEntries(new FormData(e.target));
@@ -272,10 +280,26 @@
           api('records?table=Customer&limit=200'),
           api('records?table=Restaurant&limit=100'),
           api('records?table=DiningTable&limit=200'),
-          api('records?table=BookingDetails&sort=id&dir=DESC&limit=100'),
+          api('records?table=BookingDetails&sort=id&dir=DESC&limit=200'),
         ]);
         const resOpts = books.rows.map(b => `<option value="${b.id}">#${b.id} · ${esc(b.customer)} @ ${esc(b.restaurant)} (${b.status} · ${b.party_size}p)</option>`).join('');
-        const pendingOpts = books.rows.filter(b => b.status === 'Pending').map(b => `<option value="${b.id}">#${b.id} · ${esc(b.customer)} @ ${esc(b.restaurant)} (${b.party_size}p)</option>`).join('');
+        const pendingRows = books.rows.filter(b => b.status === 'Pending');
+        const pendingOpts = pendingRows.map(b => `<option value="${b.id}" data-party="${b.party_size}" data-rest="${esc(b.restaurant)}">#${b.id} · ${esc(b.customer)} @ ${esc(b.restaurant)} (${b.party_size}p)</option>`).join('');
+
+        const rf = state.resFilter;
+        const filteredBooks = books.rows.filter(b => {
+          if (rf.status !== 'All' && b.status !== rf.status) return false;
+          if (rf.restaurant !== 'All' && String(b.restaurant_id) !== String(rf.restaurant)) return false;
+          if (rf.search) {
+            const hay = `${b.id} ${b.customer} ${b.restaurant} ${b.status} ${b.special_requests || ''}`.toLowerCase();
+            if (!hay.includes(rf.search.toLowerCase())) return false;
+          }
+          return true;
+        });
+        const rPerPage = 10;
+        const rPages = Math.max(1, Math.ceil(filteredBooks.length / rPerPage));
+        rf.page = Math.min(rf.page, rPages);
+        const pageBooks = filteredBooks.slice((rf.page - 1) * rPerPage, rf.page * rPerPage);
 
         html = `
           <div class="grid-2">
@@ -304,11 +328,12 @@
                 <button class="btn secondary btn-sm" id="btnAssignSql">View SQL</button>
               </div>
               <form id="assignForm" class="form-grid">
-                <label>Pending Reservation <select name="rid" required>${pendingOpts || resOpts}</select></label>
+                <label>Pending Reservation <select name="rid" id="assignRidSelect" required>${pendingOpts || resOpts}</select></label>
                 <label>Dining Table <select name="tid" required>${tbls.rows.map(t => `<option value="${t.id}">T${t.table_number} (Rest #${t.restaurant_id} · ${t.capacity} seats · ${t.status})</option>`).join('')}</select></label>
                 <button class="btn primary" type="submit">Confirm &amp; Assign Table</button>
               </form>
-              <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
+              <p class="muted mt-1" id="assignHint">${pendingRows.length ? `${pendingRows.length} pending reservation(s) awaiting table assignment.` : 'All reservations currently processed.'}</p>
+              <hr style="border:0;border-top:1px solid var(--border);margin:14px 0">
               <form id="lifecycleForm" class="form-grid">
                 <label>Reservation <select name="rid" required>${resOpts}</select></label>
                 <label>Action
@@ -325,12 +350,42 @@
           </div>
 
           <div class="card">
-            <div class="card-head"><div><h2>Reservation Ledger</h2><p>Live rows from BookingDetails</p></div></div>
-            ${renderTable(books.rows, ['id', 'customer', 'restaurant', 'table_number', 'start_time', 'end_time', 'party_size', 'booking_source', 'status', 'special_requests'])}
+            <div class="card-head">
+              <div><h2>Reservation Ledger</h2><p>${filteredBooks.length} matching reservation(s)</p></div>
+            </div>
+            <div class="form-grid" style="margin-bottom:14px">
+              <label>Search <input type="search" id="resSearchIn" value="${esc(rf.search)}" placeholder="Guest, restaurant, ID..."></label>
+              <label>Status
+                <select id="resStatusIn">
+                  ${['All', 'Pending', 'Confirmed', 'Seated', 'Completed', 'Cancelled', 'No-show'].map(s => `<option ${rf.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </label>
+              <label>Restaurant
+                <select id="resRestFilterIn">
+                  <option value="All">All Restaurants</option>
+                  ${rests.rows.map(r => `<option value="${r.id}" ${String(rf.restaurant) === String(r.id) ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
+                </select>
+              </label>
+              <button class="btn secondary" id="btnResFilterApply" type="button">Filter Ledger</button>
+            </div>
+            ${renderTable(pageBooks, ['id', 'customer', 'restaurant', 'table_number', 'start_time', 'end_time', 'party_size', 'booking_source', 'status', 'special_requests'])}
+            <div class="flex-row mt-1" style="justify-content:space-between">
+              <span class="muted">Page ${rf.page} of ${rPages}</span>
+              <div class="flex-row">
+                <button class="btn secondary btn-sm" id="resPrev" ${rf.page <= 1 ? 'disabled' : ''}>← Prev</button>
+                <button class="btn secondary btn-sm" id="resNext" ${rf.page >= rPages ? 'disabled' : ''}>Next →</button>
+              </div>
+            </div>
           </div>`;
 
         if (token !== state.version) return;
         content.innerHTML = html;
+        $('#btnResFilterApply')?.addEventListener('click', () => {
+          state.resFilter = { search: $('#resSearchIn').value, status: $('#resStatusIn').value, restaurant: $('#resRestFilterIn').value, page: 1 };
+          renderPage();
+        });
+        $('#resPrev')?.addEventListener('click', () => { state.resFilter.page = Math.max(1, state.resFilter.page - 1); renderPage(); });
+        $('#resNext')?.addEventListener('click', () => { state.resFilter.page += 1; renderPage(); });
 
         $('#btnCheckAvail')?.addEventListener('click', async () => {
           try {
@@ -472,7 +527,17 @@
           api('records?table=Restaurant&limit=100'),
           api('records?table=DiningTable&limit=200'),
         ]);
+        const tCountByRest = {};
+        tbls.rows.forEach(t => { tCountByRest[t.restaurant_id] = (tCountByRest[t.restaurant_id] || 0) + 1; });
         html = `
+          <div class="kpi-grid">
+            ${rests.rows.map(r => `
+              <div class="kpi-card">
+                <div class="kpi-label">${esc(r.location)} · ${esc(r.cuisine || 'Dining')}</div>
+                <div class="kpi-value" style="font-size:21px">${esc(r.name)}</div>
+                <div class="kpi-sub">${tCountByRest[r.id] || 0} tables · ${esc(String(r.opening_time || '11:00').slice(0,5))}–${esc(String(r.closing_time || '23:00').slice(0,5))}</div>
+              </div>`).join('')}
+          </div>
           <div class="grid-2">
             <div class="card">
               <div class="card-head"><div><h2>Add Restaurant</h2></div></div>
@@ -515,6 +580,14 @@
           api('records?table=Customer&limit=200'),
           api('records?table=CustomerProfile&limit=200'),
         ]);
+        const cf = state.custFilter;
+        const filteredCusts = custs.rows.filter(c => !cf.search || `${c.id} ${c.name} ${c.email} ${c.phone || ''}`.toLowerCase().includes(cf.search.toLowerCase()));
+        const cPages = Math.max(1, Math.ceil(filteredCusts.length / 10));
+        cf.page = Math.min(cf.page, cPages);
+        const pageCusts = filteredCusts.slice((cf.page - 1) * 10, cf.page * 10);
+        const pageCids = new Set(pageCusts.map(c => c.id));
+        const pageProfs = profs.rows.filter(p => pageCids.has(p.customer_id));
+
         html = `
           <div class="grid-2">
             <div class="card">
@@ -540,12 +613,26 @@
               </form>
             </div>
           </div>
+          <div class="card" style="padding:14px 20px">
+            <div class="form-grid">
+              <label>Search Guests <input type="search" id="custSearchIn" value="${esc(cf.search)}" placeholder="Name, email, phone..."></label>
+              <button class="btn primary" id="btnCustSearch" type="button">Filter Guests</button>
+              <div class="flex-row" style="justify-content:flex-end">
+                <button class="btn secondary btn-sm" id="custPrev" ${cf.page <= 1 ? 'disabled' : ''}>← Prev</button>
+                <span class="muted">Page ${cf.page}/${cPages}</span>
+                <button class="btn secondary btn-sm" id="custNext" ${cf.page >= cPages ? 'disabled' : ''}>Next →</button>
+              </div>
+            </div>
+          </div>
           <div class="grid-2">
-            <div class="card"><h2>Customer Directory</h2>${renderTable(custs.rows)}</div>
-            <div class="card"><h2>1:1 Customer Profiles</h2>${renderTable(profs.rows)}</div>
+            <div class="card"><h2>Customer Directory (${filteredCusts.length})</h2>${renderTable(pageCusts)}</div>
+            <div class="card"><h2>1:1 Customer Profiles</h2>${renderTable(pageProfs)}</div>
           </div>`;
         if (token !== state.version) return;
         content.innerHTML = html;
+        $('#btnCustSearch')?.addEventListener('click', () => { state.custFilter = { search: $('#custSearchIn').value, page: 1 }; renderPage(); });
+        $('#custPrev')?.addEventListener('click', () => { state.custFilter.page = Math.max(1, state.custFilter.page - 1); renderPage(); });
+        $('#custNext')?.addEventListener('click', () => { state.custFilter.page += 1; renderPage(); });
         $('#addCustForm')?.addEventListener('submit', async e => {
           e.preventDefault();
           try { const r = await api('write', { ...Object.fromEntries(new FormData(e.target)), op: 'customer' }); toast(r.message); renderPage(); } catch (err) { toast(err.message, true); }

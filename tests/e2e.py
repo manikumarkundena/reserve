@@ -3,10 +3,14 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
+import sys
 import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 BASE = "http://127.0.0.1:8000"
 
@@ -23,12 +27,16 @@ def req(path: str, data: dict | None = None) -> tuple[int, dict]:
 
 
 def main():
-    # 1. Homepage & Health
+    # 1. Homepage, Welcome landing page & Health
     with urllib.request.urlopen(BASE + "/", timeout=5) as resp:
         assert resp.status == 200
         html = resp.read().decode("utf-8")
         assert "Reservé" in html
-    print("[PASS] Homepage loads with Reservé branding")
+    with urllib.request.urlopen(BASE + "/welcome", timeout=5) as resp:
+        assert resp.status == 200
+        whtml = resp.read().decode("utf-8")
+        assert "The Art of Dining, Perfected." in whtml
+    print("[PASS] Homepage (/) and Welcome landing page (/welcome) load cleanly")
 
     code, health = req("/api/health")
     assert code == 200, f"Health failed: {health}"
@@ -80,75 +88,90 @@ def main():
         assert c == 200 and "rows" in q, f"SQL query {i} failed: {q}"
     print("[PASS] Overview, Design metadata, 11 Relations, and 21 SQL Catalog queries verified")
 
-    # 4. Trigger & Workflow Tests (Customer -> Profile -> Reservation -> Assign -> Overlap -> Boundary -> Cancel -> Audit)
+    # 4. Trigger & Workflow Tests (with tracked IDs & automatic cleanup)
     ts = int(time.time())
-    c, cust = req("/api/write", {"op": "customer", "name": f"E2E Guest {ts}", "email": f"e2e.{ts}@example.com", "phone": "9999999999"})
+    c, cust = req("/api/write", {"op": "customer", "name": f"__TEST_E2E_{ts}", "email": f"e2e.{ts}@example.com", "phone": "9999999999"})
     assert c == 200
     cid = cust["customer_id"]
-    c, profs = req(f"/api/records?table=CustomerProfile&search={cid}")
-    assert c == 200 and any(p["customer_id"] == cid for p in profs["rows"]), "CreateCustomerProfile trigger failed"
-    print("[PASS] Customer registration & CreateCustomerProfile trigger verified")
+    created_rids: list[int] = []
+    try:
+        c, profs = req(f"/api/records?table=CustomerProfile&search={cid}")
+        assert c == 200 and any(p["customer_id"] == cid for p in profs["rows"]), "CreateCustomerProfile trigger failed"
+        print("[PASS] Customer registration & CreateCustomerProfile trigger verified")
 
-    # Use a unique future date per run so repeated runs never collide with prior test data
-    base_dt = (datetime.now() + timedelta(days=40 + (ts % 300))).replace(hour=18, minute=0, second=0, microsecond=0)
-    s1 = base_dt.strftime("%Y-%m-%d %H:%M:%S")
-    e1 = (base_dt + timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S")
-    s_overlap = (base_dt + timedelta(minutes=30)).strftime("%Y-%m-%d %H:%M:%S")
-    e_overlap = (base_dt + timedelta(hours=1, minutes=30)).strftime("%Y-%m-%d %H:%M:%S")
-    s_boundary = (base_dt + timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S")
-    e_boundary = (base_dt + timedelta(hours=2)).strftime("%Y-%m-%d %H:%M:%S")
+        base_dt = (datetime.now() + timedelta(days=40 + (ts % 300))).replace(hour=18, minute=0, second=0, microsecond=0)
+        s1 = base_dt.strftime("%Y-%m-%d %H:%M:%S")
+        e1 = (base_dt + timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S")
+        s_overlap = (base_dt + timedelta(minutes=30)).strftime("%Y-%m-%d %H:%M:%S")
+        e_overlap = (base_dt + timedelta(hours=1, minutes=30)).strftime("%Y-%m-%d %H:%M:%S")
+        s_boundary = (base_dt + timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S")
+        e_boundary = (base_dt + timedelta(hours=2)).strftime("%Y-%m-%d %H:%M:%S")
 
-    # Pick a 4+ seat active table in restaurant 1
-    c, tbls = req("/api/records?table=DiningTable&limit=50")
-    t4 = next(t for t in tbls["rows"] if t["restaurant_id"] == 1 and t["capacity"] >= 4 and t["status"] == "Active")
-    t_other = next((t for t in tbls["rows"] if t["restaurant_id"] != 1 and t["status"] == "Active"), None)
+        c, tbls = req("/api/records?table=DiningTable&limit=50")
+        t4 = next(t for t in tbls["rows"] if t["restaurant_id"] == 1 and t["capacity"] >= 4 and t["status"] == "Active")
+        t_other = next((t for t in tbls["rows"] if t["restaurant_id"] != 1 and t["status"] == "Active"), None)
 
-    c, r1 = req("/api/write", {"op": "create", "customer": cid, "restaurant": 1, "start": s1, "end": e1, "party": 4, "source": "Online"})
-    assert c == 200
-    rid1 = r1["reservation_id"]
+        c, r1 = req("/api/write", {"op": "create", "customer": cid, "restaurant": 1, "start": s1, "end": e1, "party": 4, "source": "Online"})
+        assert c == 200
+        rid1 = r1["reservation_id"]
+        created_rids.append(rid1)
 
-    # Cross-restaurant rejection
-    if t_other:
-        c, bad = req("/api/write", {"op": "assign", "rid": rid1, "tid": t_other["id"]})
-        assert c == 400, "Cross-restaurant assignment should be rejected"
+        if t_other:
+            c, _bad = req("/api/write", {"op": "assign", "rid": rid1, "tid": t_other["id"]})
+            assert c == 400, "Cross-restaurant assignment should be rejected"
 
-    # Valid assignment
-    c, ok = req("/api/write", {"op": "assign", "rid": rid1, "tid": t4["id"]})
-    assert c == 200, f"Valid assignment failed: {ok}"
+        c, ok = req("/api/write", {"op": "assign", "rid": rid1, "tid": t4["id"]})
+        assert c == 200, f"Valid assignment failed: {ok}"
 
-    # Overlapping assignment rejection
-    c, r2 = req("/api/write", {"op": "create", "customer": cid, "restaurant": 1, "start": s_overlap, "end": e_overlap, "party": 2, "source": "Telephone"})
-    assert c == 200
-    c, rej = req("/api/write", {"op": "assign", "rid": r2["reservation_id"], "tid": t4["id"]})
-    assert c == 400 and "conflict" in rej["error"].lower(), f"Expected overlap rejection, got: {rej}"
+        c, r2 = req("/api/write", {"op": "create", "customer": cid, "restaurant": 1, "start": s_overlap, "end": e_overlap, "party": 2, "source": "Telephone"})
+        assert c == 200
+        created_rids.append(r2["reservation_id"])
+        c, rej = req("/api/write", {"op": "assign", "rid": r2["reservation_id"], "tid": t4["id"]})
+        assert c == 400 and "conflict" in rej["error"].lower(), f"Expected overlap rejection, got: {rej}"
 
-    # Boundary-touching assignment (19:00-20:00 after 18:00-19:00) MUST succeed
-    c, r3 = req("/api/write", {"op": "create", "customer": cid, "restaurant": 1, "start": s_boundary, "end": e_boundary, "party": 2, "source": "Walk-in"})
-    assert c == 200
-    c, bok = req("/api/write", {"op": "assign", "rid": r3["reservation_id"], "tid": t4["id"]})
-    assert c == 200, f"Boundary reservation should succeed: {bok}"
+        c, r3 = req("/api/write", {"op": "create", "customer": cid, "restaurant": 1, "start": s_boundary, "end": e_boundary, "party": 2, "source": "Walk-in"})
+        assert c == 200
+        created_rids.append(r3["reservation_id"])
+        c, bok = req("/api/write", {"op": "assign", "rid": r3["reservation_id"], "tid": t4["id"]})
+        assert c == 200, f"Boundary reservation should succeed: {bok}"
 
-    # Payment & Cancel & Audit
-    c, pay = req("/api/write", {"op": "payment", "rid": rid1, "amount": 500, "method": "Demo Deposit"})
-    assert c == 200
-    c, can = req("/api/write", {"op": "cancel", "rid": rid1})
-    assert c == 200
-    c, aud = req(f"/api/records?table=ReservationAudit&search={rid1}")
-    assert c == 200 and len(aud["rows"]) >= 2, "Audit records not generated"
-    print("[PASS] Reservation lifecycle, overlap rejection, boundary slot, payment, cancel & audit verified")
+        c, pay = req("/api/write", {"op": "payment", "rid": rid1, "amount": 500, "method": "Demo Deposit"})
+        assert c == 200
+        c, can = req("/api/write", {"op": "cancel", "rid": rid1})
+        assert c == 200
+        c, aud = req(f"/api/records?table=ReservationAudit&search={rid1}")
+        assert c == 200 and len(aud["rows"]) >= 2, "Audit records not generated"
+        print("[PASS] Reservation lifecycle, overlap rejection, boundary slot, payment, cancel & audit verified")
 
-    # 5. Concurrent double-booking test
-    s_conc = (base_dt + timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S")
-    e_conc = (base_dt + timedelta(days=1, hours=1)).strftime("%Y-%m-%d %H:%M:%S")
-    _, rc1 = req("/api/write", {"op": "create", "customer": cid, "restaurant": 1, "start": s_conc, "end": e_conc, "party": 2})
-    _, rc2 = req("/api/write", {"op": "create", "customer": cid, "restaurant": 1, "start": s_conc, "end": e_conc, "party": 2})
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-        f1 = pool.submit(req, "/api/write", {"op": "assign", "rid": rc1["reservation_id"], "tid": t4["id"]})
-        f2 = pool.submit(req, "/api/write", {"op": "assign", "rid": rc2["reservation_id"], "tid": t4["id"]})
-        res1, res2 = f1.result(), f2.result()
-    codes = sorted([res1[0], res2[0]])
-    assert codes == [200, 400], f"Expected [200, 400] under concurrency, got {codes}"
-    print("[PASS] Concurrent assignment lock prevented double booking [200, 400]")
+        # 5. Concurrent double-booking test
+        s_conc = (base_dt + timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S")
+        e_conc = (base_dt + timedelta(days=1, hours=1)).strftime("%Y-%m-%d %H:%M:%S")
+        _, rc1 = req("/api/write", {"op": "create", "customer": cid, "restaurant": 1, "start": s_conc, "end": e_conc, "party": 2})
+        _, rc2 = req("/api/write", {"op": "create", "customer": cid, "restaurant": 1, "start": s_conc, "end": e_conc, "party": 2})
+        created_rids.extend([rc1["reservation_id"], rc2["reservation_id"]])
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            f1 = pool.submit(req, "/api/write", {"op": "assign", "rid": rc1["reservation_id"], "tid": t4["id"]})
+            f2 = pool.submit(req, "/api/write", {"op": "assign", "rid": rc2["reservation_id"], "tid": t4["id"]})
+            res1, res2 = f1.result(), f2.result()
+        codes = sorted([res1[0], res2[0]])
+        assert codes == [200, 400], f"Expected [200, 400] under concurrency, got {codes}"
+        print("[PASS] Concurrent assignment lock prevented double booking [200, 400]")
+    finally:
+        # Clean up ONLY the tracked test-created records
+        from app import load_env_file, connect
+        load_env_file()
+        db = connect()
+        cur = db.cursor()
+        if created_rids:
+            rfmt = ",".join(["%s"] * len(created_rids))
+            cur.execute(f"DELETE FROM Payment WHERE reservation_id IN ({rfmt})", tuple(created_rids))
+            cur.execute(f"DELETE FROM TableAssignment WHERE reservation_id IN ({rfmt})", tuple(created_rids))
+            cur.execute(f"DELETE FROM ReservationAudit WHERE reservation_id IN ({rfmt})", tuple(created_rids))
+            cur.execute(f"DELETE FROM Reservation WHERE id IN ({rfmt})", tuple(created_rids))
+        cur.execute("DELETE FROM CustomerProfile WHERE customer_id = %s", (cid,))
+        cur.execute("DELETE FROM Customer WHERE id = %s", (cid,))
+        db.commit()
+        db.close()
 
     # 6. Sandbox demos
     for demo in ["dml", "tx_commit", "tx_rollback", "trigger_profile", "trigger_overlap"]:

@@ -120,6 +120,11 @@ def home():
     return render_template("index.html", catalog=SQL_CATALOG, tables=TABLES, views=VIEWS)
 
 
+@app.get("/welcome")
+def welcome():
+    return render_template("welcome.html")
+
+
 @app.get("/api/health")
 def health():
     """Independent health check for MySQL and MongoDB without exposing credentials."""

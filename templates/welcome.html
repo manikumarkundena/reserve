@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reservé — The Art of Dining, Perfected</title>
+  <link rel="stylesheet" href="/static/welcome.css">
+</head>
+<body>
+  <header class="w-nav">
+    <div class="w-container w-nav-inner">
+      <a href="/welcome" class="w-brand">
+        <span class="w-monogram">R<span>é</span></span>
+        <span class="w-wordmark">RESERVÉ</span>
+      </a>
+      <nav class="w-links" aria-label="Landing navigation">
+        <a href="#showcase">Capabilities</a>
+        <a href="#floor-spotlight">Dining Floor</a>
+        <a href="#technology">Architecture</a>
+        <a href="/?page=Database+design">Database Studio</a>
+      </nav>
+      <div class="w-nav-cta">
+        <a href="/" class="w-btn w-btn-gold">Enter Workspace</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="w-hero">
+      <div class="w-hero-bg" aria-hidden="true"></div>
+      <div class="w-container w-hero-grid">
+        <div class="w-hero-copy reveal">
+          <div class="w-eyebrow">RESTAURANT RESERVATION &amp; DINING INTELLIGENCE</div>
+          <h1>The Art of Dining, Perfected.</h1>
+          <p class="w-lead">Every reservation, every table, every guest — beautifully orchestrated.</p>
+          <p class="w-sub">Reservé unifies multi-restaurant table orchestration, interval-accurate floor availability, guest preference profiles, and transparent SQL &amp; MongoDB intelligence in one calm hospitality workspace.</p>
+          <div class="w-cta-row">
+            <a href="/" class="w-btn w-btn-gold">Enter Workspace →</a>
+            <a href="#showcase" class="w-btn w-btn-ghost">Explore Platform</a>
+          </div>
+          <div class="w-trust-row">
+            <span>8 Normalized Relations</span>
+            <span>·</span>
+            <span>Row-Locked Assignments</span>
+            <span>·</span>
+            <span>MySQL 8.0 &amp; MongoDB</span>
+          </div>
+        </div>
+
+        <div class="w-hero-visual reveal" aria-hidden="true">
+          <div class="w-frame">
+            <div class="w-frame-head">
+              <span>EVENING SERVICE · OLIVE KITCHEN</span>
+              <span class="w-live-dot">● LIVE INTERVAL</span>
+            </div>
+            <svg viewBox="0 0 440 310" width="100%" xmlns="http://www.w3.org/2000/svg">
+              <rect width="440" height="310" rx="12" fill="#13332B"/>
+              <circle cx="95" cy="95" r="42" fill="#1F4D40" stroke="#C8A96B" stroke-width="2"/>
+              <text x="95" y="92" text-anchor="middle" fill="#F7F5EF" font-family="Georgia,serif" font-size="16">T1</text>
+              <text x="95" y="110" text-anchor="middle" fill="#A7B9A8" font-size="10">2 Seats · Free</text>
+
+              <rect x="175" y="55" width="100" height="80" rx="12" fill="#3B2F1D" stroke="#C8A96B" stroke-width="2"/>
+              <text x="225" y="92" text-anchor="middle" fill="#F5E4BD" font-family="Georgia,serif" font-size="16">T2</text>
+              <text x="225" y="110" text-anchor="middle" fill="#E8C987" font-size="10">4 Seats · Reserved</text>
+
+              <rect x="305" y="55" width="105" height="80" rx="16" fill="#1F4D40" stroke="#A7B9A8" stroke-width="2"/>
+              <text x="357" y="92" text-anchor="middle" fill="#F7F5EF" font-family="Georgia,serif" font-size="16">T3</text>
+              <text x="357" y="110" text-anchor="middle" fill="#A7B9A8" font-size="10">6 Seats · Free</text>
+
+              <rect x="55" y="175" width="160" height="88" rx="14" fill="#462424" stroke="#E08B8B" stroke-width="2"/>
+              <text x="135" y="215" text-anchor="middle" fill="#FDECEC" font-family="Georgia,serif" font-size="16">T4</text>
+              <text x="135" y="234" text-anchor="middle" fill="#F5B2B2" font-size="10">8 Seats · Occupied</text>
+
+              <rect x="255" y="175" width="155" height="88" rx="12" fill="#173A31" stroke="#6E8277" stroke-dasharray="5 4" stroke-width="1.8"/>
+              <text x="332" y="215" text-anchor="middle" fill="#A7B9A8" font-family="Georgia,serif" font-size="16">T5</text>
+              <text x="332" y="234" text-anchor="middle" fill="#8DA297" font-size="10">4 Seats · Maintenance</text>
+            </svg>
+            <div class="w-frame-foot">
+              <code>existing_start &lt; requested_end AND existing_end &gt; requested_start</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Showcase -->
+    <section id="showcase" class="w-section">
+      <div class="w-container">
+        <div class="w-section-head reveal">
+          <div class="w-eyebrow">PRODUCT SHOWCASE</div>
+          <h2>Designed for every moment of service.</h2>
+          <p>Select a capability below to inspect how Reservé connects hospitality workflows directly to database integrity.</p>
+        </div>
+        <div class="w-showcase-grid">
+          <div class="w-cap-list reveal" id="capList"></div>
+          <div class="w-cap-detail reveal" id="capDetail"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dining Floor Spotlight -->
+    <section id="floor-spotlight" class="w-section w-section-tint">
+      <div class="w-container">
+        <div class="w-section-head reveal">
+          <div class="w-eyebrow">DINING FLOOR SPOTLIGHT</div>
+          <h2>Interval-aware table availability, live from MySQL.</h2>
+          <p>Switch between evening seating windows to see how half-open interval checks keep back-to-back bookings seamless.</p>
+        </div>
+
+        <div class="w-floor-card reveal">
+          <div class="w-floor-controls">
+            <div class="w-pill-group">
+              <button class="w-pill active" data-slot="19:00-20:30">19:00 – 20:30 (Peak)</button>
+              <button class="w-pill" data-slot="20:30-22:00">20:30 – 22:00 (Late Seating)</button>
+            </div>
+            <div class="w-legend">
+              <span><i class="dot avail"></i>Available</span>
+              <span><i class="dot res"></i>Reserved</span>
+              <span><i class="dot occ"></i>Occupied</span>
+              <span><i class="dot maint"></i>Maintenance</span>
+            </div>
+          </div>
+          <div id="welcomeFloorGrid" class="w-floor-grid">
+            <p class="w-muted">Loading live dining floor...</p>
+          </div>
+          <div class="w-floor-foot">
+            <span id="welcomeFloorSummary" class="w-muted">Live availability for Olive Kitchen</span>
+            <a href="/?page=Dining+floor" class="w-link">Open Full Dining Floor →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Database Technology Storytelling -->
+    <section id="technology" class="w-section">
+      <div class="w-container">
+        <div class="w-section-head reveal">
+          <div class="w-eyebrow">UNDER THE HOOD</div>
+          <h2>Grounded in rigorous relational &amp; document engineering.</h2>
+          <p>Behind the serene interface lies a complete academic and operational DBMS architecture.</p>
+        </div>
+        <div class="w-tech-grid reveal">
+          <article class="w-tech-card">
+            <h3>Relational Modeling (MySQL 8.0)</h3>
+            <p>Eight 3NF tables with strong, associative, 1:1 shared-PK, and genuine weak entities enforced via PK, FK, UNIQUE, and CHECK constraints.</p>
+          </article>
+          <article class="w-tech-card">
+            <h3>SQL Joins &amp; Subqueries</h3>
+            <p>21 live demonstrations spanning 3-table joins, self-joins, correlated <code>NOT EXISTS</code> anti-joins, and nested aggregations.</p>
+          </article>
+          <article class="w-tech-card">
+            <h3>Stored Procedures &amp; Triggers</h3>
+            <p>Four triggers automate guest profile creation, overlap validation, state transitions, and immutable audit logging.</p>
+          </article>
+          <article class="w-tech-card">
+            <h3>Transaction Management</h3>
+            <p><code>AssignTable</code> uses <code>START TRANSACTION</code> and <code>SELECT ... FOR UPDATE</code> row locking to prevent concurrent double-booking.</p>
+          </article>
+          <article class="w-tech-card">
+            <h3>MongoDB Flexible Documents</h3>
+            <p>Restaurant menus (embedded arrays) and customer reviews live in MongoDB, demonstrating CRUD, <code>$elemMatch</code>, and aggregation pipelines.</p>
+          </article>
+          <article class="w-tech-card">
+            <h3>Transparent SQL Inspection</h3>
+            <p>Every operational card and floor view includes a live Database Logic drawer showing the exact parameterized query executed.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="w-cta-banner">
+      <div class="w-container w-cta-inner reveal">
+        <h2>Run Every Service Beautifully.</h2>
+        <p>Step into the operational workspace or explore the interactive SQL, MongoDB, and ER Design studios.</p>
+        <div class="w-cta-row" style="justify-content:center">
+          <a href="/" class="w-btn w-btn-gold">Enter Workspace</a>
+          <a href="/?page=Database+design" class="w-btn w-btn-ghost">Explore Database Studio</a>
+          <a href="/?page=Demo+Guide" class="w-btn w-btn-ghost">Faculty Demo Guide</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-footer">
+    <div class="w-container w-footer-inner">
+      <div>
+        <strong>Reservé</strong> — Restaurant Reservation &amp; Dining Intelligence Platform
+      </div>
+      <div class="w-footer-links">
+        <a href="/">Workspace</a>
+        <a href="/?page=SQL+Lab">SQL Lab</a>
+        <a href="/?page=MongoDB+Lab">MongoDB Lab</a>
+        <a href="https://github.com/manikumarkundena/reserve" target="_blank" rel="noopener">GitHub Repository</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/welcome.js"></script>
+</body>
+</html>
