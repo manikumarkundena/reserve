@@ -87,7 +87,7 @@ window.ReserveDiagrams = (function () {
         : kind === 'partial'
         ? `<line x1="-30" y1="7" x2="30" y2="7" stroke="#8B5E1A" stroke-width="1.3" stroke-dasharray="3 2"/>`
         : '';
-      return `<g transform="translate(${x},${y})"><ellipse rx="46" ry="15" fill="#FFFEFA" stroke="#7A8E82" stroke-width="1.2" ${dash}/><text x="0" y="4" text-anchor="middle" font-size="10.5" fill="#202722">${label}</text>${line}</g>`;
+      return `<g transform="translate(${x},${y})"><ellipse rx="40" ry="14" fill="#FFFEFA" stroke="#7A8E82" stroke-width="1.2" ${dash}/><text x="0" y="4" text-anchor="middle" font-size="10" fill="#202722">${label}</text>${line}</g>`;
     };
 
     const link = (x1, y1, x2, y2, card = '', lx = null, ly = null, doubleLine = false) => {
@@ -107,23 +107,23 @@ window.ReserveDiagrams = (function () {
     let attrsSvg = '';
     if (isDetailed) {
       const attrLinks = [
-        [150, 120, 70, 50], [150, 120, 150, 42], [150, 120, 235, 50],
-        [950, 120, 875, 45], [950, 120, 960, 42], [950, 120, 1045, 50],
-        [150, 340, 55, 295], [150, 340, 55, 345], [150, 340, 55, 395],
-        [950, 340, 1055, 295], [950, 340, 1055, 345], [950, 340, 1055, 395],
-        [550, 190, 465, 115], [550, 190, 550, 105], [550, 190, 635, 115],
-        [240, 540, 145, 625], [240, 540, 240, 635], [240, 540, 335, 625],
-        [860, 540, 770, 625], [860, 540, 865, 635], [860, 540, 960, 625],
+        [150, 120, 56, 52], [150, 120, 150, 42], [150, 120, 244, 52],
+        [950, 120, 856, 52], [950, 120, 950, 42], [950, 120, 1044, 52],
+        [150, 340, 46, 294], [150, 340, 44, 340], [150, 340, 46, 386],
+        [950, 340, 1064, 294], [950, 340, 1066, 340], [950, 340, 1064, 386],
+        [550, 190, 456, 114], [550, 190, 550, 102], [550, 190, 644, 114],
+        [240, 540, 146, 626], [240, 540, 240, 636], [240, 540, 334, 626],
+        [860, 540, 766, 626], [860, 540, 860, 636], [860, 540, 954, 626],
       ];
       attrsSvg += attrLinks.map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#B8C4BA" stroke-width="1.1"/>`).join('');
       attrsSvg += [
-        attr(70, 50, 'id', 'pk'), attr(150, 42, 'name'), attr(235, 50, 'location'),
-        attr(875, 45, 'id', 'pk'), attr(960, 42, 'name'), attr(1045, 50, 'email (UK)'),
-        attr(55, 295, 'id', 'pk'), attr(55, 345, 'table_no'), attr(55, 395, 'capacity'),
-        attr(1055, 295, 'customer_id', 'pk'), attr(1055, 345, 'seating_pref'), attr(1055, 395, 'dietary_pref'),
-        attr(465, 115, 'id', 'pk'), attr(550, 105, 'start / end'), attr(635, 115, 'party_size'),
-        attr(145, 625, 'id', 'pk'), attr(240, 635, 'amount'), attr(335, 625, 'status'),
-        attr(770, 625, 'change_no', 'partial'), attr(865, 635, 'old_status'), attr(960, 625, 'new_status'),
+        attr(56, 52, 'id', 'pk'), attr(150, 42, 'name'), attr(244, 52, 'location'),
+        attr(856, 52, 'id', 'pk'), attr(950, 42, 'name'), attr(1044, 52, 'email (UK)'),
+        attr(46, 294, 'id', 'pk'), attr(44, 340, 'table_no'), attr(46, 386, 'capacity'),
+        attr(1064, 294, 'customer_id', 'pk'), attr(1066, 340, 'seating_pref'), attr(1064, 386, 'dietary_pref'),
+        attr(456, 114, 'id', 'pk'), attr(550, 102, 'start / end'), attr(644, 114, 'party_size'),
+        attr(146, 626, 'id', 'pk'), attr(240, 636, 'amount'), attr(334, 626, 'status'),
+        attr(766, 626, 'change_no', 'partial'), attr(860, 636, 'old_status'), attr(954, 626, 'new_status'),
       ].join('');
     }
 

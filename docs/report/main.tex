@@ -1,0 +1,866 @@
+% Reservé — ABL-2 DBMS Micro Project Report
+% Compile with XeLaTeX (2 passes): xelatex -interaction=nonstopmode main.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,left=1.25in,right=0.9in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{Times New Roman}
+  \setmonofont{Consolas}[Scale=0.88]
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{newtxtext,newtxmath}
+  \usepackage[scaled=0.86]{beramono}
+\fi
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage{needspace}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\setlist{itemsep=1pt, parsep=1pt, topsep=3pt}
+
+% Color palette (print-safe, restrained forest green accent)
+\definecolor{sitforest}{HTML}{102E26}
+\definecolor{sitgold}{HTML}{8B5E1A}
+\definecolor{codebg}{HTML}{F7F7F5}
+\definecolor{codeborder}{HTML}{D5DCD6}
+\definecolor{kwcolor}{HTML}{102E26}
+\definecolor{strcolor}{HTML}{1E5A3E}
+\definecolor{cmtcolor}{HTML}{5F6E65}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=sitforest,
+  urlcolor=sitforest,
+  citecolor=sitforest,
+  pdftitle={Reservé: Restaurant Reservation and Dining Intelligence Platform},
+  pdfauthor={Kunal Vardiya, Kundena Manikumar, Lohith K, Lokesh}
+}
+
+\setstretch{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+\renewcommand{\arraystretch}{0.95}
+\sloppy
+\emergencystretch=3em
+
+\titleformat{\section}{\Large\bfseries\color{sitforest}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{sitforest}}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+
+\setlength{\textfloatsep}{8pt}
+\setlength{\intextsep}{6pt}
+\captionsetup{font={small},labelfont={bf,color=sitforest},skip=3pt}
+
+\lstdefinelanguage{SQLCustom}{
+  morekeywords={SELECT,FROM,WHERE,JOIN,INNER,LEFT,RIGHT,ON,GROUP,BY,HAVING,ORDER,ASC,DESC,LIMIT,
+    INSERT,INTO,VALUES,UPDATE,SET,DELETE,CREATE,TABLE,VIEW,TRIGGER,PROCEDURE,CALL,START,TRANSACTION,
+    COMMIT,ROLLBACK,EXISTS,NOT,IN,BETWEEN,LIKE,IS,NULL,DISTINCT,COUNT,SUM,AVG,MIN,MAX,ROUND,
+    COALESCE,NULLIF,CASE,WHEN,THEN,ELSE,END,AND,OR,AS,EXPLAIN,ALL,FOR,SIGNAL,SQLSTATE,BEFORE,AFTER,
+    EACH,ROW,BEGIN,DECLARE,IF,TIMESTAMP,CURRENT_DATE,DATE},
+  sensitive=false,
+  morecomment=[l]{--},
+  morestring=[b]'
+}
+
+\lstset{
+  language=SQLCustom,
+  basicstyle=\ttfamily\fontsize{7.6}{9.1}\selectfont,
+  keywordstyle=\bfseries\color{kwcolor},
+  stringstyle=\color{strcolor},
+  commentstyle=\itshape\color{cmtcolor},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeborder},
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=flexible,
+  keepspaces=true,
+  xleftmargin=3pt,
+  xrightmargin=3pt,
+  aboveskip=1pt,
+  belowskip=1pt
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{cmtcolor}Reservé — Restaurant Reservation and Dining Intelligence Platform}
+\fancyhead[R]{\small\color{cmtcolor}ABL-2 DBMS Micro Project}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\begin{document}
+
+% ==============================================================================
+% PAGE 1 — COVER PAGE
+% ==============================================================================
+\thispagestyle{empty}
+\begin{titlepage}
+\centering
+
+{\fontsize{15.5}{19}\selectfont\bfseries SIDDAGANGA INSTITUTE OF TECHNOLOGY, TUMAKURU -- 03\par}
+\vspace{3pt}
+{\fontsize{9}{11.5}\selectfont
+(An Autonomous Institution Affiliated to Visvesvaraya Technological University, Belagavi, Approved by AICTE, New Delhi,\\
+Accredited by NAAC with `A++' Grade, Awarded Diamond College Rating by QS I-GAUGE \& ISO 9001:2015 Certified)\par}
+
+\vspace{12pt}
+\IfFileExists{assets/sit-logo.png}{%
+  \includegraphics[height=2.6cm,keepaspectratio]{assets/sit-logo.png}\par
+}{%
+  \fbox{\parbox[c][2.6cm][c]{2.6cm}{\centering SIT Logo}}\par
+}
+\vspace{10pt}
+
+{\fontsize{13.5}{17}\selectfont\bfseries Activity Based Learning -- 2 (ABL-2)\par}
+\vspace{2pt}
+{\fontsize{12.5}{16}\selectfont\bfseries Micro Project Report\par}
+\vspace{8pt}
+{\fontsize{10.5}{13}\selectfont ON\par}
+\vspace{5pt}
+
+{\fontsize{20}{24}\selectfont\bfseries\color{sitforest}
+``Reservé: Restaurant Reservation and Dining Intelligence Platform''\par}
+
+\vspace{10pt}
+{\fontsize{11}{14}\selectfont
+Submitted in partial fulfilment of the requirements for the award of\\
+\textbf{Bachelor of Engineering in Computer Science and Engineering}\\
+\textbf{V Semester -- B Section}\par}
+
+\vspace{6pt}
+{\fontsize{11}{14}\selectfont
+Course Title: \textbf{Database Management System} \quad|\quad Course Code: \textbf{S5CCSI01}\par}
+
+\vspace{10pt}
+{\fontsize{11}{14}\selectfont\bfseries Submitted By\par}
+\vspace{4pt}
+
+\begin{tabularx}{0.76\textwidth}{|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{3.6cm}|}
+\hline
+\textbf{Student Name} & \textbf{USN} \\
+\hline
+Kunal Vardiya & 1SI24CS089 \\
+\hline
+Kundena Manikumar & 1SI24CS090 \\
+\hline
+Lohith K & 1SI24CS092 \\
+\hline
+Lokesh & 1SI24CS093 \\
+\hline
+\end{tabularx}
+
+\vspace{12pt}
+{\fontsize{11}{14}\selectfont
+Under the guidance of\\
+\textbf{Dr. Shruthi K}\\
+Assistant Professor, Department of Computer Science and Engineering, SIT, Tumakuru -- 03\par}
+
+\vfill
+{\fontsize{11.5}{15}\selectfont\bfseries
+Department of Computer Science and Engineering\\
+Academic Year: 2026--27 (ODD Semester)\par}
+\end{titlepage}
+
+% ==============================================================================
+% PAGE 2 — ABSTRACT
+% ==============================================================================
+\clearpage
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+Multi-outlet restaurants frequently experience operational friction when table bookings, guest preferences, and seating allocations are managed through manual registers or disconnected spreadsheets. Such workflows lead to overlapping table reservations, seating capacity mismatches, loss of guest dietary context, and fragmented status histories. \textbf{Reservé: Restaurant Reservation and Dining Intelligence Platform} addresses these challenges through an ACID-compliant relational database system built on \textbf{MySQL 8.0} paired with a \textbf{Python Flask} application layer, an interactive HTML/CSS/JavaScript workspace, and complementary \textbf{MongoDB} document storage.
+
+The relational schema models eight normalized base relations—\texttt{Restaurant}, \texttt{DiningTable}, \texttt{Customer}, \texttt{CustomerProfile}, \texttt{Reservation}, \texttt{TableAssignment}, \texttt{Payment}, and the identification-dependent weak entity \texttt{ReservationAudit}—together with three analytical views (\texttt{BookingDetails}, \texttt{RestaurantCounts}, and \texttt{ActiveAssignments}). Integrity and lifecycle rules are enforced inside the database using \texttt{PRIMARY KEY}, \texttt{FOREIGN KEY}, \texttt{UNIQUE}, and \texttt{CHECK} constraints, four triggers (\texttt{CreateCustomerProfile}, \texttt{ValidateTableAssignment}, \texttt{ValidateReservationUpdate}, and \texttt{AuditReservationStatus}), and four stored procedures (\texttt{CreateReservation}, \texttt{AssignTable}, \texttt{CancelReservation}, and \texttt{CompleteReservation}). Concurrent double-booking is prevented by combining \texttt{SELECT ... FOR UPDATE} row-level locking inside explicit transactions with half-open time-interval overlap detection (\texttt{existing\_start < requested\_end AND existing\_end > requested\_start}).
+
+In addition to the relational core, MongoDB stores flexible restaurant menus and verified customer reviews using embedded arrays and aggregation pipelines. Live end-to-end verification confirmed all eight tables, three views, four triggers, four stored procedures, ten complex multi-table SQL queries, concurrent double-booking prevention, and MongoDB CRUD and aggregation operations.
+
+\vspace{10pt}
+\noindent\textbf{Keywords:} Restaurant Reservation System, Relational Database Design, MySQL 8.0, Triggers and Stored Procedures, Row-Level Locking, Concurrency Control, Normalization, MongoDB.
+
+% ==============================================================================
+% PAGE 3 — TABLE OF CONTENTS
+% ==============================================================================
+\clearpage
+\tableofcontents
+
+% ==============================================================================
+% PAGE 4 — INTRODUCTION, PROBLEM STATEMENT & OBJECTIVES
+% ==============================================================================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section{Introduction, Problem Statement and Objectives}
+
+\subsection{Background and Operational Challenges}
+Hospitality operations depend on accurate coordination between guest demand, physical seating inventory, and service timing. When reservations across one or more restaurant outlets are tracked manually or in unvalidated spreadsheets, staff encounter recurring failures:
+\begin{enumerate}
+  \item \textbf{Double-booking and interval collisions:} Two parties are assigned the same dining table for overlapping windows because availability is checked visually rather than atomically.
+  \item \textbf{Boundary-time miscalculations:} Back-to-back reservations (such as \texttt{18:00--19:00} followed by \texttt{19:00--20:30}) are either erroneously blocked or inadvertently overlapped.
+  \item \textbf{Capacity and status mismatches:} Parties are allocated to tables smaller than their party size, tables under maintenance, or tables belonging to a different outlet.
+  \item \textbf{Lost guest preferences and weak auditability:} Seating preferences, dietary restrictions, and booking status transitions (\texttt{Pending} $\rightarrow$ \texttt{Confirmed} $\rightarrow$ \texttt{Seated} $\rightarrow$ \texttt{Completed} or \texttt{Cancelled}) are overwritten without historical traceability.
+  \item \textbf{Limited operational visibility:} Managers lack real-time occupancy rates, cancellation percentages, and repeat-customer analytics across outlets.
+\end{enumerate}
+
+\subsection{Problem Statement}
+Design and implement a database-backed \textbf{Restaurant Reservation and Table Management System (Reservé)} that enforces entity, referential, domain, and temporal overlap integrity at the database tier, prevents concurrent double-booking through transactional row-level locking, automates guest profile initialization and status auditing through triggers and stored procedures, and exposes live operational analytics alongside an interactive SQL and MongoDB demonstration environment.
+
+\subsection{Project Objectives}
+\begin{enumerate}
+  \item Model a normalized relational schema (satisfying 1NF, 2NF, and 3NF) with at least six base relations covering 1:1, 1:N, and M:N relationships.
+  \item Enforce interval-based table availability using half-open inequality checks so adjacent bookings never conflict.
+  \item Prevent race-condition double-booking during simultaneous table assignments via \texttt{START TRANSACTION} and \texttt{SELECT ... FOR UPDATE}.
+  \item Implement database triggers for automatic 1:1 profile creation, assignment validation, state-machine enforcement, and audit-trail generation.
+  \item Encapsulate core booking workflows inside parameterized stored procedures.
+  \item Provide 10 verified multi-relation SQL analytical queries, reusable SQL views, and index-backed \texttt{EXPLAIN} optimization analysis.
+  \item Integrate MongoDB as a complementary document store for semi-structured restaurant menus and reviews.
+\end{enumerate}
+
+% ==============================================================================
+% PAGE 5 — PROPOSED SYSTEM & ARCHITECTURE
+% ==============================================================================
+\section{Proposed System and System Architecture}
+
+\subsection{Overview of Reservé}
+\textbf{Reservé} separates its interface into two cohesive workspaces: an \textbf{Operations Workspace} (\texttt{/app}) for daily hospitality tasks (Overview Dashboard, Reservations, Interactive Dining Floor, Restaurants, Customers, Demonstration Payments, and Analytics) and a \textbf{Database Studio} (SQL Lab, MongoDB Lab, Database Design Studio, Records Explorer, and Faculty Demo Guide), complemented by a public landing experience at \texttt{/}. Every operational panel includes a contextual \textit{View SQL / Database Logic} drawer displaying the exact parameterized query executed by the Flask backend. Payment entries represent simulated demonstration deposits; no external payment gateway or public user authentication is included in this local academic scope.
+
+\subsection{System Architecture}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{assets/architecture.pdf}
+  \caption{Hybrid polyglot system architecture of Reservé connecting the browser frontend, Flask REST API, MySQL 8.0 (\texttt{tableledger}), and MongoDB (\texttt{reserve}).}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Technology Stack}
+\begin{table}[H]
+  \centering
+  \caption{Technology stack and component responsibilities in Reservé.}
+  \label{tab:techstack}
+  \small
+  \begin{tabularx}{\textwidth}{@{}p{3.6cm}p{3.4cm}X@{}}
+    \toprule
+    \textbf{Layer} & \textbf{Technology} & \textbf{Responsibility} \\
+    \midrule
+    Presentation & HTML5, CSS3, Vanilla JS & Responsive hospitality UI, interactive dining floor, custom SVG ER/schema diagrams, and SQL/JSON inspectors. \\
+    Application Server & Python 3, Flask 3.x & Input validation, parameterized SQL execution, allowlisted relation browsing, and REST JSON endpoints. \\
+    Relational DBMS & MySQL 8.0 (\texttt{tableledger}) & Authoritative ACID storage: 8 base tables, 3 views, 4 triggers, 4 stored procedures, and row-locked transactions. \\
+    Document DBMS & MongoDB (\texttt{reserve}) & Complementary store for nested restaurant menus, dietary tags, and customer reviews via PyMongo. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ==============================================================================
+% PAGE 6 — DATABASE DESIGN & ENTITY IDENTIFICATION
+% ==============================================================================
+\section{Database Design and Entity Identification}
+
+\subsection{Base Relations and Entity Classification}
+The MySQL database \texttt{tableledger} comprises eight base tables. Table~\ref{tab:entities} classifies each relation into strong entities, 1:1 dependent entities, associative entities, and genuine weak entities. Notably, \texttt{ReservationAudit} is classified as a \textbf{genuine weak entity} because its primary key \texttt{(reservation\_id, change\_no)} incorporates the owner's primary key \texttt{reservation\_id} together with the partial key \texttt{change\_no}; an audit record cannot be uniquely identified without its parent \texttt{Reservation}. By contrast, \texttt{Payment} has its own surrogate primary key \texttt{id} and is therefore a regular dependent entity rather than an identification-dependent weak entity.
+
+\begin{table}[H]
+  \centering
+  \caption{Entity classification and business purpose of the eight base relations.}
+  \label{tab:entities}
+  \small
+  \begin{tabularx}{\textwidth}{@{}p{2.7cm}p{2.9cm}p{2.8cm}X@{}}
+    \toprule
+    \textbf{Relation} & \textbf{Classification} & \textbf{Primary Key} & \textbf{Purpose} \\
+    \midrule
+    \texttt{Restaurant} & Strong Entity & \texttt{id} & Partner outlets, cities, cuisines, and operating hours. \\
+    \texttt{DiningTable} & Strong (Alt. Key) & \texttt{id} & Physical tables with unique \texttt{(restaurant\_id, table\_number)}. \\
+    \texttt{Customer} & Strong Entity & \texttt{id} & Registered guests identified by unique \texttt{email}. \\
+    \texttt{CustomerProfile} & 1:1 Dependent & \texttt{customer\_id} & Shared PK/FK storing seating, dietary, and VIP preferences. \\
+    \texttt{Reservation} & Associative (M:N) & \texttt{id} & Resolves Customer--Restaurant M:N with interval and status. \\
+    \texttt{TableAssignment} & 1:0..1 / 1:N Assoc. & \texttt{reservation\_id} & Links a reservation to at most one physical table. \\
+    \texttt{Payment} & Dependent Entity & \texttt{id} & Simulated deposit/refund records per reservation. \\
+    \texttt{ReservationAudit} & Weak Entity & \texttt{(reservation\_id, change\_no)} & Immutable status-change log using partial key \texttt{change\_no}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Relationship and Cardinality Inventory}
+\begin{table}[H]
+  \centering
+  \caption{Conceptual and physical relationships, cardinalities, and participation constraints.}
+  \label{tab:relationships}
+  \small
+  \begin{tabularx}{\textwidth}{@{}p{2.3cm}p{2.0cm}p{2.5cm}p{1.3cm}p{1.7cm}X@{}}
+    \toprule
+    \textbf{Entity A} & \textbf{Relationship} & \textbf{Entity B} & \textbf{Ratio} & \textbf{Participation} & \textbf{Constraint / Implementation} \\
+    \midrule
+    Restaurant & Owns & DiningTable & 1:N & 1..1 / 0..N & \texttt{FK restaurant\_id}, \texttt{UNIQUE(restaurant\_id, table\_number)}. \\
+    Restaurant & Hosts & Reservation & 1:N & 1..1 / 0..N & \texttt{FK restaurant\_id} with composite \texttt{INDEX ix\_slot}. \\
+    Customer & Makes & Reservation & 1:N & 1..1 / 0..N & \texttt{FK customer\_id} with \texttt{INDEX ix\_customer}. \\
+    Customer & Has Profile & CustomerProfile & 1:1 & 1..1 / 1..1 & Shared \texttt{PK/FK customer\_id} + \texttt{AFTER INSERT} trigger. \\
+    Reservation & Assigned To & TableAssignment & 1:0..1 & 1..1 / 0..1 & \texttt{PK/FK reservation\_id} allows 0 or 1 assignment. \\
+    DiningTable & Uses Table & TableAssignment & 1:N & 1..1 / 0..N & \texttt{FK table\_id}; non-overlapping slots enforced by trigger. \\
+    Reservation & Paid By & Payment & 1:N & 1..1 / 0..N & \texttt{FK reservation\_id} supports multiple deposits/refunds. \\
+    Reservation & Audits & ReservationAudit & 1:N & 1..1 / 0..N & Identifying relationship; composite PK \texttt{(reservation\_id, change\_no)}. \\
+    Customer & Dines At & Restaurant & M:N & 0..N / 0..N & Conceptual M:N resolved via \texttt{Reservation} associative entity. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ==============================================================================
+% PAGE 7 — COMPLETE ENTITY RELATIONSHIP DIAGRAM (LANDSCAPE)
+% ==============================================================================
+\begin{landscape}
+\clearpage
+\section{Complete Entity Relationship Diagram (Chen Notation)}
+Figure~\ref{fig:er} presents the conceptual Chen Entity Relationship diagram exported directly from the Reservé Database Design Studio. Strong entities are drawn as single rectangles, the associative entity \texttt{Reservation} (resolving the conceptual M:N relationship between \texttt{Customer} and \texttt{Restaurant}) is shown with an inner diamond, and the genuine weak entity \texttt{ReservationAudit} is shown as a double rectangle linked by the double-diamond identifying relationship \textit{Audits} with dashed-underlined partial key \texttt{change\_no}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth,height=0.72\textheight,keepaspectratio]{assets/er-diagram.pdf}
+  \caption{Conceptual Chen ER Diagram of Reservé showing entities, key/partial-key attributes, cardinality ratios, and participation.}
+  \label{fig:er}
+\end{figure}
+\end{landscape}
+
+% ==============================================================================
+% PAGE 8 — PHYSICAL RELATIONAL SCHEMA DIAGRAM (LANDSCAPE)
+% ==============================================================================
+\begin{landscape}
+\clearpage
+\section{Physical Relational Schema Diagram (Crow's Foot Notation)}
+Figure~\ref{fig:schema} depicts the physical relational schema generated from live MySQL \texttt{INFORMATION\_SCHEMA} metadata in \texttt{tableledger}. Each relation box displays actual column names, SQL data types, and \texttt{PK}, \texttt{FK}, and \texttt{UK} key indicators, while connectors denote physical foreign-key cardinalities and optionality (\texttt{1:1}, \texttt{1:0..1}, and \texttt{1:N}). Derived SQL views (\texttt{BookingDetails}, \texttt{RestaurantCounts}, \texttt{ActiveAssignments}) are documented separately in Section~\ref{sec:schemas}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth,height=0.72\textheight,keepaspectratio]{assets/relational-schema.pdf}
+  \caption{Physical Relational Schema Diagram of Reservé in Crow's Foot notation verified against live MySQL \texttt{INFORMATION\_SCHEMA}.}
+  \label{fig:schema}
+\end{figure}
+\end{landscape}
+
+% ==============================================================================
+% PAGE 9 — RELATIONAL SCHEMAS & INTEGRITY CONSTRAINTS
+% ==============================================================================
+\section{Relational Schemas and Integrity Constraints}
+\label{sec:schemas}
+
+\subsection{Formal Relational Schema Notation}
+Primary keys are underlined; foreign keys are annotated with $\rightarrow$:
+\begin{itemize}
+  \item \textbf{Restaurant}(\underline{id}, name, location, cuisine, phone, opening\_time, closing\_time) \quad [CK: \texttt{(name, location)}]
+  \item \textbf{DiningTable}(\underline{id}, restaurant\_id $\rightarrow$ Restaurant.id, table\_number, capacity, shape, status) \quad [CK: \texttt{(restaurant\_id, table\_number)}]
+  \item \textbf{Customer}(\underline{id}, name, email, phone, created\_at) \quad [CK: \texttt{email}]
+  \item \textbf{CustomerProfile}(\underline{customer\_id} $\rightarrow$ Customer.id, seating\_preference, dietary\_preference, vip\_tier)
+  \item \textbf{Reservation}(\underline{id}, customer\_id $\rightarrow$ Customer.id, restaurant\_id $\rightarrow$ Restaurant.id, start\_time, end\_time, party\_size, status, booking\_source, special\_requests, created\_at)
+  \item \textbf{TableAssignment}(\underline{reservation\_id} $\rightarrow$ Reservation.id, table\_id $\rightarrow$ DiningTable.id, assigned\_at)
+  \item \textbf{Payment}(\underline{id}, reservation\_id $\rightarrow$ Reservation.id, amount, payment\_method, payment\_status, paid\_at)
+  \item \textbf{ReservationAudit}(\underline{reservation\_id $\rightarrow$ Reservation.id, change\_no}, old\_status, new\_status, changed\_at)
+\end{itemize}
+
+\noindent\textbf{Derived SQL Views:} \texttt{BookingDetails} (joins \texttt{Reservation}, \texttt{Customer}, \texttt{Restaurant}, \texttt{TableAssignment}, \texttt{DiningTable}), \texttt{RestaurantCounts} (aggregates bookings and paid revenue per outlet), and \texttt{ActiveAssignments} (filters \texttt{Confirmed} and \texttt{Seated} table slots).
+
+\subsection{Integrity Constraints Enforced}
+\begin{table}[H]
+  \centering
+  \caption{Integrity constraint categories implemented in \texttt{tableledger}.}
+  \label{tab:constraints}
+  \small
+  \begin{tabularx}{\textwidth}{@{}p{3.4cm}X@{}}
+    \toprule
+    \textbf{Constraint Category} & \textbf{Actual Implementation in Reservé} \\
+    \midrule
+    Entity Integrity & Every relation defines a \texttt{NOT NULL} primary key; \texttt{ReservationAudit} uses composite PK \texttt{(reservation\_id, change\_no)}. \\
+    Referential Integrity & All 8 foreign keys reference parent primary keys; \texttt{CustomerProfile.customer\_id} and \texttt{TableAssignment.reservation\_id} share their parent PKs to enforce 1:1 and 1:0..1 multiplicity. \\
+    Domain Integrity & \texttt{CHECK(capacity > 0)}, \texttt{CHECK(party\_size > 0)}, \texttt{CHECK(end\_time > start\_time)}, \texttt{CHECK(amount >= 0)}, and strict \texttt{ENUM} domains for \texttt{status}, \texttt{shape}, \texttt{booking\_source}, and \texttt{payment\_status}. \\
+    Candidate / Unique Keys & \texttt{Customer.email} (\texttt{UNIQUE}), \texttt{DiningTable(restaurant\_id, table\_number)} (\texttt{UNIQUE}). \\
+    Business Rule Integrity & Enforced via triggers: active table status, capacity $\ge$ party size, same-restaurant check, valid state transitions, and half-open interval non-overlap. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ==============================================================================
+% PAGE 10 — FUNCTIONAL DEPENDENCIES & NORMALIZATION
+% ==============================================================================
+\section{Functional Dependencies and Normalization}
+
+\subsection{Conceptual Unnormalized Form (UNF) Illustration}
+Consider an illustrative, unnormalized restaurant booking sheet (conceptual only—not an actual table in \texttt{tableledger}):
+\begin{center}
+\ttfamily\small BookingSheet(res\_id, cust\_name, cust\_email, rest\_name, rest\_city, table\_nums[], payments[], start\_time, end\_time)
+\end{center}
+This structure suffers from repeating groups (\texttt{table\_nums[]}, \texttt{payments[]}), insertion anomalies (cannot register a new restaurant without a booking), update anomalies (updating a customer's email requires editing multiple rows), and deletion anomalies (deleting a booking erases restaurant details).
+
+\subsection{Conversion to First Normal Form (1NF)}
+To satisfy 1NF, repeating groups are eliminated so every attribute holds atomic scalar values and each row has a primary key. Payments move to \texttt{Payment} keyed by \texttt{id}, and table allocations move to \texttt{TableAssignment} keyed by \texttt{reservation\_id}.
+
+\subsection{Functional Dependencies and Candidate Keys}
+Key functional dependencies (FDs) across the decomposed relations are:
+\begin{itemize}
+  \item \texttt{Restaurant}: \texttt{id} $\rightarrow$ \texttt{name}, \texttt{location}, \texttt{cuisine}, \texttt{phone}, \texttt{opening\_time}, \texttt{closing\_time}; \texttt{(name, location)} $\rightarrow$ \texttt{id}, \dots
+  \item \texttt{DiningTable}: \texttt{id} $\rightarrow$ \texttt{restaurant\_id}, \texttt{table\_number}, \texttt{capacity}, \texttt{shape}, \texttt{status}; \texttt{(restaurant\_id, table\_number)} $\rightarrow$ \texttt{id}, \dots
+  \item \texttt{Customer}: \texttt{id} $\rightarrow$ \texttt{name}, \texttt{email}, \texttt{phone}, \texttt{created\_at}; \texttt{email} $\rightarrow$ \texttt{id}, \texttt{name}, \texttt{phone}, \texttt{created\_at}
+  \item \texttt{Reservation}: \texttt{id} $\rightarrow$ \texttt{customer\_id}, \texttt{restaurant\_id}, \texttt{start\_time}, \texttt{end\_time}, \texttt{party\_size}, \texttt{status}, \texttt{booking\_source}
+  \item \texttt{ReservationAudit}: \texttt{(reservation\_id, change\_no)} $\rightarrow$ \texttt{old\_status}, \texttt{new\_status}, \texttt{changed\_at}
+\end{itemize}
+
+\subsection{Second Normal Form (2NF) and 3NF Verification}
+A 1NF relation is in \textbf{2NF} if no non-prime attribute is partially dependent on a proper subset of any candidate key.
+\begin{itemize}
+  \item \textbf{Single-attribute key relations:} \texttt{Restaurant}, \texttt{Customer}, \texttt{CustomerProfile}, \texttt{Reservation}, \texttt{TableAssignment}, and \texttt{Payment} each have single-attribute candidate keys (\texttt{id}, \texttt{customer\_id}, \texttt{reservation\_id}, or \texttt{email}). A single-attribute key has no proper non-empty subset, so partial dependencies are mathematically impossible; the presence of foreign keys in \texttt{Reservation} or \texttt{Payment} does not violate 2NF.
+  \item \textbf{Composite-key relations:} \texttt{DiningTable} has composite candidate key \texttt{(restaurant\_id, table\_number)}; attributes \texttt{capacity}, \texttt{shape}, and \texttt{status} depend on the specific table within that restaurant, not on \texttt{restaurant\_id} or \texttt{table\_number} alone. In \texttt{ReservationAudit}, whose primary key is \texttt{(reservation\_id, change\_no)}, \texttt{old\_status}, \texttt{new\_status}, and \texttt{changed\_at} depend on the complete pair \texttt{(reservation\_id, change\_no)}.
+  \item \textbf{Third Normal Form (3NF):} Descriptive customer and restaurant attributes reside in \texttt{Customer} and \texttt{Restaurant} rather than \texttt{Reservation}, eliminating transitive dependencies through foreign keys.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{Normalization verification summary across all eight base relations.}
+  \label{tab:norm}
+  \small
+  \begin{tabularx}{\textwidth}{@{}p{3.0cm}p{4.0cm}p{2.2cm}X@{}}
+    \toprule
+    \textbf{Relation} & \textbf{Candidate Key(s)} & \textbf{Normal Form} & \textbf{Justification} \\
+    \midrule
+    \texttt{Restaurant} & \texttt{id}, \texttt{(name, location)} & 2NF / 3NF & All attributes depend on full CK; no transitive FDs. \\
+    \texttt{DiningTable} & \texttt{id}, \texttt{(restaurant\_id, table\_number)} & 2NF / 3NF & \texttt{capacity, shape, status} depend on full table CK. \\
+    \texttt{Customer} & \texttt{id}, \texttt{email} & 2NF / 3NF & Single-attribute CKs; no transitive FDs. \\
+    \texttt{CustomerProfile} & \texttt{customer\_id} & 2NF / 3NF & Single-attribute PK; all preferences depend on guest. \\
+    \texttt{Reservation} & \texttt{id} & 2NF / 3NF & Single-attribute PK; outlet/guest details factored out. \\
+    \texttt{TableAssignment} & \texttt{reservation\_id} & 2NF / 3NF & Single-attribute PK; maps 1:0..1 assignment cleanly. \\
+    \texttt{Payment} & \texttt{id} & 2NF / 3NF & Single-attribute PK; atomic payment attributes. \\
+    \texttt{ReservationAudit} & \texttt{(reservation\_id, change\_no)} & 2NF / 3NF & Non-prime attributes depend on full composite PK. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ==============================================================================
+% PAGES 11–13 — COMPLEX SQL QUERY IMPLEMENTATION (10 VERIFIED QUERIES)
+% ==============================================================================
+\section{Complex SQL Query Implementation}
+Basic CRUD statements (\texttt{SELECT}, \texttt{INSERT}, \texttt{UPDATE}, \texttt{DELETE}) power routine forms in the workspace. Below are ten verified multi-relation SQL queries from \texttt{queries.py}, executed directly against the live \texttt{tableledger} MySQL 8.0 database.
+
+\subsection*{Query 1: Reservation Details with Customer and Restaurant (3-Table INNER JOIN)}
+\textbf{Purpose:} Retrieve unified reservation details joining \texttt{Reservation}, \texttt{Customer}, and \texttt{Restaurant}.
+\begin{lstlisting}
+SELECT r.id AS reservation_id, c.name AS customer_name, c.email,
+       rt.name AS restaurant_name, rt.location,
+       r.start_time, r.end_time, r.party_size, r.status, r.booking_source
+FROM Reservation r
+INNER JOIN Customer c ON c.id = r.customer_id
+INNER JOIN Restaurant rt ON rt.id = r.restaurant_id
+ORDER BY r.start_time DESC;
+\end{lstlisting}
+\textbf{Verified Output (11 rows returned in 2.21 ms; sample rows):} \texttt{(6, Karthik Iyer, Olive Kitchen, Pending)}, \texttt{(11, Rohan Verma, Spice Pavilion, Confirmed)}, \texttt{(10, Mira, Garden Room, Cancelled)}, \texttt{(5, Dev, Copper Table, Seated)}.
+
+\subsection*{Query 2: Restaurant-Wise Reservation Counts and Paid Revenue (LEFT JOIN + GROUP BY)}
+\textbf{Purpose:} Summarize total bookings, confirmed counts, and paid deposit revenue across \texttt{Restaurant}, \texttt{Reservation}, and \texttt{Payment}.
+\begin{lstlisting}
+SELECT rt.id, rt.name, rt.location,
+       COUNT(DISTINCT r.id) AS total_reservations,
+       SUM(CASE WHEN r.status = 'Confirmed' THEN 1 ELSE 0 END) AS confirmed_count,
+       COALESCE(SUM(CASE WHEN p.payment_status = 'Paid' THEN p.amount ELSE 0 END), 0) AS paid_revenue
+FROM Restaurant rt
+LEFT JOIN Reservation r ON r.restaurant_id = rt.id
+LEFT JOIN Payment p ON p.reservation_id = r.id
+GROUP BY rt.id, rt.name, rt.location
+ORDER BY total_reservations DESC;
+\end{lstlisting}
+\textbf{Verified Output (4 rows returned in 1.95 ms):} \texttt{Olive Kitchen (5 bookings, 2 confirmed, INR 1200)}, \texttt{Copper Table (2, 0, INR 2400)}, \texttt{Garden Room (2, 0, INR 1100)}, \texttt{Spice Pavilion (2, 1, INR 3800)}.
+
+\subsection*{Query 3: Customers Exceeding Average Booking Count (Nested Non-Correlated Subquery)}
+\textbf{Purpose:} Identify repeat guests whose reservation count exceeds the platform-wide average across \texttt{Customer} and \texttt{Reservation}.
+\begin{lstlisting}
+SELECT c.id, c.name, c.email, COUNT(r.id) AS booking_count
+FROM Customer c
+LEFT JOIN Reservation r ON r.customer_id = c.id
+GROUP BY c.id, c.name, c.email
+HAVING COUNT(r.id) > (
+    SELECT AVG(cnt) FROM (
+        SELECT COUNT(r2.id) AS cnt
+        FROM Customer c2 LEFT JOIN Reservation r2 ON r2.customer_id = c2.id
+        GROUP BY c2.id
+    ) AS per_customer
+)
+ORDER BY booking_count DESC;
+\end{lstlisting}
+\textbf{Verified Output (3 rows returned in 1.79 ms):} \texttt{Karthik Iyer (4 bookings)}, \texttt{Asha (3 bookings)}, \texttt{Dev (2 bookings)}.
+
+\subsection*{Query 4: Restaurants Above Average Revenue (Scalar Subquery on View)}
+\textbf{Purpose:} Compare each outlet's revenue in \texttt{RestaurantCounts} against the average revenue across all outlets.
+\begin{lstlisting}
+SELECT id, name, location, bookings, total_revenue
+FROM RestaurantCounts
+WHERE total_revenue > (SELECT AVG(total_revenue) FROM RestaurantCounts)
+ORDER BY total_revenue DESC;
+\end{lstlisting}
+\textbf{Verified Output (2 rows returned in 2.35 ms):} \texttt{Spice Pavilion, Hyderabad (2 bookings, INR 3800.00)}, \texttt{Copper Table, Bengaluru (2 bookings, INR 2400.00)}.
+
+\subsection*{Query 5: Customers Without Any Reservations (Correlated NOT EXISTS)}
+\textbf{Purpose:} Find registered guests in \texttt{Customer} who have zero rows in \texttt{Reservation}. Unlike \texttt{NOT IN}, \texttt{NOT EXISTS} remains safe in the presence of \texttt{NULL}s.
+\begin{lstlisting}
+SELECT c.id, c.name, c.email, c.phone
+FROM Customer c
+WHERE NOT EXISTS (
+    SELECT 1 FROM Reservation r WHERE r.customer_id = c.id
+);
+\end{lstlisting}
+\textbf{Verified Output (1 row returned in 0.58 ms):} \texttt{(5, 'Priya Menon', 'priya@example.com', '+91-98454-55667')}.
+
+\subsection*{Query 6: Available Tables for Requested Interval (Correlated Anti-Join)}
+\textbf{Purpose:} Identify active dining tables seating at least 4 guests with no overlapping \texttt{Confirmed} or \texttt{Seated} booking between \texttt{19:00} and \texttt{20:30} across \texttt{DiningTable}, \texttt{Restaurant}, \texttt{TableAssignment}, and \texttt{Reservation}.
+\begin{lstlisting}
+SELECT t.id, rt.name AS restaurant, t.table_number, t.capacity, t.shape
+FROM DiningTable t
+JOIN Restaurant rt ON rt.id = t.restaurant_id
+WHERE t.status = 'Active' AND t.capacity >= 4
+  AND NOT EXISTS (
+      SELECT 1 FROM TableAssignment a
+      JOIN Reservation r ON r.id = a.reservation_id
+      WHERE a.table_id = t.id AND r.status IN ('Confirmed', 'Seated')
+        AND r.start_time < TIMESTAMP(CURRENT_DATE, '20:30:00')
+        AND r.end_time > TIMESTAMP(CURRENT_DATE, '19:00:00')
+  )
+ORDER BY rt.name, t.table_number;
+\end{lstlisting}
+\textbf{Verified Output (10 rows returned in 1.12 ms; sample 4 rows shown):} \texttt{Copper Table T1 (4), T2 (4), T3 (6), T4 (8)}, \texttt{Garden Room T1 (6), T2 (6)}, \texttt{Olive Kitchen T2 (4), T3 (6), T4 (8)}, \texttt{Spice Pavilion T1 (4)}.
+
+\subsection*{Query 7: Restaurants with Confirmed Reservations (GROUP BY + HAVING)}
+\textbf{Purpose:} Filter outlets having at least one \texttt{Confirmed} booking across \texttt{Restaurant} and \texttt{Reservation}.
+\begin{lstlisting}
+SELECT rt.id, rt.name, COUNT(r.id) AS confirmed_reservations
+FROM Restaurant rt
+JOIN Reservation r ON r.restaurant_id = rt.id
+WHERE r.status = 'Confirmed'
+GROUP BY rt.id, rt.name
+HAVING COUNT(r.id) >= 1
+ORDER BY confirmed_reservations DESC;
+\end{lstlisting}
+\textbf{Verified Output (2 rows returned in 1.70 ms):} \texttt{(1, 'Olive Kitchen', 2)}, \texttt{(4, 'Spice Pavilion', 1)}.
+
+\subsection*{Query 8: Multi-Restaurant Customers (M:N Relationship Analytics)}
+\textbf{Purpose:} Identify guests who have booked at 2 or more distinct restaurants across \texttt{Customer}, \texttt{Reservation}, and \texttt{Restaurant}.
+\begin{lstlisting}
+SELECT c.id, c.name, c.email,
+       COUNT(DISTINCT r.restaurant_id) AS distinct_restaurants,
+       COUNT(r.id) AS total_bookings
+FROM Customer c
+JOIN Reservation r ON r.customer_id = c.id
+GROUP BY c.id, c.name, c.email
+HAVING COUNT(DISTINCT r.restaurant_id) >= 2
+ORDER BY distinct_restaurants DESC;
+\end{lstlisting}
+\textbf{Verified Output (2 rows returned in 1.95 ms):} \texttt{Karthik Iyer (4 restaurants, 4 bookings)}, \texttt{Dev (2 restaurants, 2 bookings)}.
+
+\subsection*{Query 9: Highest Historical Table Utilization per Restaurant (Correlated \texttt{>= ALL})}
+\textbf{Purpose:} Find the most frequently assigned table(s) within each outlet across \texttt{DiningTable}, \texttt{Restaurant}, and \texttt{TableAssignment}.
+\begin{lstlisting}
+SELECT rt.name AS restaurant, t.id AS table_id, t.table_number, t.capacity,
+       COUNT(a.reservation_id) AS assignment_count
+FROM DiningTable t
+JOIN Restaurant rt ON rt.id = t.restaurant_id
+LEFT JOIN TableAssignment a ON a.table_id = t.id
+GROUP BY rt.name, t.id, t.restaurant_id, t.table_number, t.capacity
+HAVING COUNT(a.reservation_id) >= ALL (
+    SELECT COUNT(a2.reservation_id)
+    FROM DiningTable t2 LEFT JOIN TableAssignment a2 ON a2.table_id = t2.id
+    WHERE t2.restaurant_id = t.restaurant_id GROUP BY t2.id
+)
+ORDER BY assignment_count DESC;
+\end{lstlisting}
+\textbf{Verified Output (6 rows returned in 2.58 ms):} \texttt{Olive Kitchen T2 (2)}, \texttt{Garden Room T1 (2)}, \texttt{Copper Table T1 (1), T2 (1)}, \texttt{Spice Pavilion T1 (1), T2 (1)}.
+
+\subsection*{Query 10: Restaurant-Wise Cancellation Rates (Conditional Aggregation)}
+\textbf{Purpose:} Calculate cancellation percentages safely using \texttt{NULLIF} across \texttt{Restaurant} and \texttt{Reservation}.
+\begin{lstlisting}
+SELECT rt.id, rt.name, COUNT(r.id) AS total_bookings,
+       SUM(CASE WHEN r.status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled_count,
+       ROUND(100.0 * SUM(CASE WHEN r.status = 'Cancelled' THEN 1 ELSE 0 END)
+             / NULLIF(COUNT(r.id), 0), 2) AS cancellation_rate_pct
+FROM Restaurant rt
+LEFT JOIN Reservation r ON r.restaurant_id = rt.id
+GROUP BY rt.id, rt.name
+ORDER BY cancellation_rate_pct DESC;
+\end{lstlisting}
+\textbf{Verified Output (4 rows returned in 0.96 ms):} \texttt{Garden Room (2 bookings, 1 cancelled, 50.00\%)}; \texttt{Olive Kitchen}, \texttt{Copper Table}, and \texttt{Spice Pavilion} (\texttt{0.00\%}).
+
+% ==============================================================================
+% PAGE 14 — DATABASE TRIGGERS
+% ==============================================================================
+\section{Database Triggers}
+
+Four MySQL 8.0 triggers are active in \texttt{tableledger} (verified via \texttt{SHOW TRIGGERS}). Full definitions are maintained in \texttt{sql/schema.sql} and \texttt{sql/enable\_triggers.sql}.
+
+\begin{table}[H]
+  \centering
+  \caption{Active MySQL 8.0 triggers in \texttt{tableledger}.}
+  \label{tab:triggers}
+  \small
+  \begin{tabularx}{\textwidth}{@{}p{4.0cm}p{1.6cm}p{1.6cm}p{2.6cm}X@{}}
+    \toprule
+    \textbf{Trigger Name} & \textbf{Timing} & \textbf{Event} & \textbf{Table} & \textbf{Purpose} \\
+    \midrule
+    \texttt{CreateCustomerProfile} & AFTER & INSERT & \texttt{Customer} & Auto-creates 1:1 \texttt{CustomerProfile} row. \\
+    \texttt{ValidateTableAssignment} & BEFORE & INSERT & \texttt{TableAssignment} & Blocks maintenance, low-capacity, cross-restaurant, or overlapping assignments. \\
+    \texttt{ValidateReservationUpdate} & BEFORE & UPDATE & \texttt{Reservation} & Enforces state machine transitions and requires assignment before \texttt{Confirmed}. \\
+    \texttt{AuditReservationStatus} & AFTER & UPDATE & \texttt{Reservation} & Inserts sequential \texttt{change\_no} rows into \texttt{ReservationAudit}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Key Trigger Logic and Genuine Execution Behavior}
+\begin{lstlisting}
+-- 1. Automatic 1:1 Profile Creation
+CREATE TRIGGER CreateCustomerProfile AFTER INSERT ON Customer FOR EACH ROW
+BEGIN INSERT IGNORE INTO CustomerProfile (customer_id) VALUES (NEW.id); END;
+
+-- 2. Overlap & Capacity Validation (excerpt from ValidateTableAssignment)
+IF EXISTS (
+    SELECT 1 FROM TableAssignment a
+    JOIN Reservation r ON r.id = a.reservation_id
+    JOIN Reservation n ON n.id = NEW.reservation_id
+    WHERE a.table_id = NEW.table_id AND r.status IN ('Confirmed','Seated')
+      AND r.start_time < n.end_time AND r.end_time > n.start_time
+) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'Table conflict: overlapping active reservation exists for this time interval';
+END IF;
+
+-- 4. Weak-Entity Audit Trail (AuditReservationStatus)
+IF NEW.status <> OLD.status THEN
+    INSERT INTO ReservationAudit (reservation_id, change_no, old_status, new_status)
+    SELECT NEW.id, COALESCE(MAX(change_no), 0) + 1, OLD.status, NEW.status
+    FROM ReservationAudit WHERE reservation_id = NEW.id;
+END IF;
+\end{lstlisting}
+
+\textbf{Verified Demonstration Outcomes:}
+\begin{itemize}
+  \item \textbf{Auto-Profile Creation:} Inserting a new customer in \texttt{tests/e2e.py} automatically produced a matching \texttt{CustomerProfile} row with \texttt{customer\_id = cid} (verified via \texttt{/api/records?table=CustomerProfile}).
+  \item \textbf{Overlap Rejection:} Attempting \texttt{AssignTable} on an overlapping interval returned HTTP \texttt{400} with MySQL error \texttt{1644 (45000): Table conflict: overlapping active reservation exists for this time interval}.
+  \item \textbf{Audit Logging:} Creating, confirming, and cancelling a reservation generated two sequential rows in \texttt{ReservationAudit}: \texttt{change\_no=1} (\texttt{Pending} $\rightarrow$ \texttt{Confirmed}) and \texttt{change\_no=2} (\texttt{Confirmed} $\rightarrow$ \texttt{Cancelled}).
+\end{itemize}
+
+% ==============================================================================
+% PAGE 15 — STORED PROCEDURES
+% ==============================================================================
+\section{Stored Procedures}
+
+Four stored procedures encapsulate multi-step business logic inside \texttt{tableledger}. Inspection of \texttt{INFORMATION\_SCHEMA.PARAMETERS} confirms the exact active parameter signatures in the live database.
+
+\begin{table}[H]
+  \centering
+  \caption{Active stored procedures verified via \texttt{INFORMATION\_SCHEMA.PARAMETERS}.}
+  \label{tab:procs}
+  \small
+  \begin{tabularx}{\textwidth}{@{}p{3.4cm}p{4.3cm}X@{}}
+    \toprule
+    \textbf{Procedure} & \textbf{Live Parameters} & \textbf{Relations Affected \& Behavior} \\
+    \midrule
+    \texttt{CreateReservation} & \texttt{IN c INT, IN rt INT, IN s DATETIME, IN e DATETIME, IN p INT} & Validates \texttt{e > s} and \texttt{p > 0}; inserts \texttt{Pending} row into \texttt{Reservation}. \\
+    \texttt{AssignTable} & \texttt{IN rid INT, IN tid INT} & Locks \texttt{DiningTable} and \texttt{Reservation} \texttt{FOR UPDATE}; inserts \texttt{TableAssignment}; sets \texttt{Confirmed}. \\
+    \texttt{CancelReservation} & \texttt{IN rid INT} & Sets \texttt{Cancelled} if \texttt{Pending/Confirmed}; updates \texttt{Paid} rows in \texttt{Payment} to \texttt{RefundPending}. \\
+    \texttt{CompleteReservation} & \texttt{IN rid INT} & Transitions \texttt{Confirmed} or \texttt{Seated} reservation to \texttt{Completed}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Transactional Table Assignment Procedure (\texttt{AssignTable})}
+\begin{lstlisting}
+CREATE PROCEDURE AssignTable(IN rid INT, IN tid INT)
+BEGIN
+    DECLARE locked_id INT DEFAULT NULL;
+    DECLARE rs VARCHAR(20);
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
+    START TRANSACTION;
+    SELECT id INTO locked_id FROM DiningTable WHERE id = tid FOR UPDATE;
+    IF locked_id IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Unknown table'; END IF;
+    SELECT status INTO rs FROM Reservation WHERE id = rid FOR UPDATE;
+    INSERT INTO TableAssignment(reservation_id, table_id) VALUES (rid, tid);
+    UPDATE Reservation SET status = 'Confirmed' WHERE id = rid;
+    COMMIT;
+END;
+\end{lstlisting}
+
+\subsection{Representative \texttt{CALL} Statements and Execution Results}
+\begin{lstlisting}
+CALL CreateReservation(1, 1, '2026-12-10 19:00:00', '2026-12-10 20:30:00', 4);
+CALL AssignTable(1, 2);
+CALL CancelReservation(10);
+CALL CompleteReservation(7);
+\end{lstlisting}
+Encapsulating these transitions inside stored procedures guarantees that both the Flask backend and direct MySQL clients share identical locking, validation, and refund-flagging semantics.
+
+% ==============================================================================
+% PAGE 16 — TRANSACTIONS, CONCURRENCY & QUERY OPTIMIZATION
+% ==============================================================================
+\section{Transactions, Concurrency Control and Query Optimization}
+
+\subsection{ACID Transaction Management and Row-Level Locking}
+\texttt{AssignTable} wraps table verification, assignment insertion, and reservation confirmation inside \texttt{START TRANSACTION ... COMMIT} with an \texttt{EXIT HANDLER FOR SQLEXCEPTION} that executes \texttt{ROLLBACK; RESIGNAL;} on any constraint or trigger failure:
+\begin{itemize}
+  \item \textbf{Atomicity:} Either both \texttt{TableAssignment} insertion and \texttt{Reservation.status} update commit, or neither persists.
+  \item \textbf{Consistency:} \texttt{ValidateTableAssignment} and \texttt{CHECK} constraints prevent invalid states.
+  \item \textbf{Isolation:} \texttt{SELECT ... FOR UPDATE} acquires an exclusive row lock on the target \texttt{DiningTable} row, serializing concurrent assignment attempts for the same table.
+  \item \textbf{Durability:} Committed transactions persist in InnoDB redo logs. Rollback behavior is also demonstrated in the SQL Lab sandbox (\texttt{/api/lab/sandbox}), where deleting all rows from \texttt{reserve\_lab\_demo} and calling \texttt{ROLLBACK} restores all pre-transaction rows. (External point-in-time backup recovery is outside this local scope.)
+\end{itemize}
+
+\subsection{Half-Open Interval Conflict Detection and Concurrency Test}
+Reservé detects overlapping active bookings using strict inequalities:
+\[
+\texttt{existing\_start} < \texttt{requested\_end} \quad \mathrm{AND} \quad \texttt{existing\_end} > \texttt{requested\_start}
+\]
+\begin{table}[H]
+  \centering
+  \caption{Half-open interval overlap behavior for an existing \texttt{18:00--19:00} booking.}
+  \label{tab:intervals}
+  \small
+  \begin{tabularx}{\textwidth}{@{}p{2.7cm}Xp{2.4cm}p{3.2cm}@{}}
+    \toprule
+    \textbf{Requested Interval} & \textbf{Condition Evaluation} & \textbf{Result} & \textbf{Reason} \\
+    \midrule
+    \texttt{18:30 -- 19:30} & \texttt{18:00 < 19:30} (T) AND \texttt{19:00 > 18:30} (T) & \textbf{Rejected (400)} & 30-minute overlap \\
+    \texttt{19:00 -- 20:00} & \texttt{18:00 < 20:00} (T) AND \texttt{19:00 > 19:00} (F) & \textbf{Allowed (200)} & Touching boundary at 19:00 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Concurrent Double-Booking Test Outcome:} Using Python's \texttt{ThreadPoolExecutor(max\_workers=2)} in \texttt{tests/e2e.py}, two simultaneous \texttt{POST /api/write} requests called \texttt{AssignTable} for the same table and time slot. HTTP status codes returned were \texttt{[200, 400]}—exactly one request committed and the second was blocked by row locking and \texttt{ValidateTableAssignment}.
+
+\subsection{Indexing and \texttt{EXPLAIN} Query Optimization}
+Composite index \texttt{ix\_slot (restaurant\_id, start\_time, end\_time, status)} on \texttt{Reservation} supports leftmost-prefix range scans for restaurant schedule queries, while \texttt{ix\_table (table\_id)} on \texttt{TableAssignment} accelerates correlated anti-joins. Running \texttt{EXPLAIN} against the live database yields:
+\begin{table}[H]
+  \centering
+  \caption{Actual \texttt{EXPLAIN} plan for \texttt{SELECT id, start\_time, end\_time, status FROM Reservation WHERE restaurant\_id = 1 AND start\_time >= CURRENT\_DATE}.}
+  \label{tab:explain}
+  \small
+  \begin{tabular}{@{}llllrrl@{}}
+    \toprule
+    \textbf{select\_type} & \textbf{table} & \textbf{type} & \textbf{possible\_keys} & \textbf{key} & \textbf{rows} & \textbf{Extra} \\
+    \midrule
+    SIMPLE & Reservation & range & ix\_slot & ix\_slot & 1 & Using where; Using index \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ==============================================================================
+% PAGE 17 — MONGODB IMPLEMENTATION (ADDITIONAL FEATURE)
+% ==============================================================================
+\section{MongoDB Integration (Additional Polyglot Feature)}
+
+\textit{Note: MongoDB is implemented as an additional architectural feature beyond the mandatory relational ABL-2 requirements.} MySQL remains the authoritative store for restaurants, tables, guests, reservations, assignments, payments, and audits. MongoDB (database \texttt{reserve}) stores semi-structured, frequently evolving documents in \texttt{restaurant\_details} (nested \texttt{menu} arrays and \texttt{tags}) and \texttt{customer\_reviews}, linked via MySQL \texttt{restaurant\_id}.
+
+\subsection{Sample Document Structure (\texttt{restaurant\_details})}
+\begin{lstlisting}[language={}]
+{
+  "restaurant_id": 1,
+  "name": "Olive Kitchen",
+  "city": "Tumakuru",
+  "rating": 4.7,
+  "tags": ["Coastal", "Family dining", "Craft mocktails"],
+  "menu": [
+    {"name": "Paneer Tikka", "category": "Starter", "price": 249, "vegetarian": true},
+    {"name": "Neer Dosa & Ghee Roast", "category": "Main", "price": 389, "vegetarian": false}
+  ]
+}
+\end{lstlisting}
+
+\subsection{Document-Level CRUD vs. Embedded Array Operations}
+\begin{itemize}
+  \item \textbf{Document-level CRUD:} Operates on whole top-level documents in \texttt{customer\_reviews} and \texttt{demo\_lab} using \texttt{insertOne}, \texttt{findOne}, \texttt{insertMany}, \texttt{deleteOne}, and \texttt{deleteMany}.
+  \item \textbf{Embedded array updates:} Operates inside the \texttt{menu} array of an existing \texttt{restaurant\_details} document using \texttt{updateOne} with \texttt{\$push} (append dish), positional \texttt{\$set} (\texttt{'menu.\$.price'}), and \texttt{\$pull} (remove dish)—distinct from inserting or deleting whole documents.
+  \item \textbf{Query operators:} \texttt{\$elemMatch} matches conditions within the same embedded dish object (e.g., \texttt{vegetarian: true} and \texttt{price: \{\$lt: 300\}}).
+\end{itemize}
+
+\subsection{Aggregation Pipeline and Verified Output}
+\begin{lstlisting}[language={}]
+db.restaurant_details.aggregate([
+  {$unwind: "$menu"},
+  {$group: {_id: "$name", dish_count: {$sum: 1}, avg_price: {$avg: "$menu.price"},
+            min_price: {$min: "$menu.price"}, max_price: {$max: "$menu.price"}}},
+  {$sort: {avg_price: -1}}
+])
+\end{lstlisting}
+\textbf{Verified Output:} \texttt{Spice Pavilion (2 dishes, avg INR 399)}, \texttt{Copper Table (3, avg INR 332.33)}, \texttt{Olive Kitchen (3, avg INR 329)}, \texttt{Garden Room (2, avg INR 294)}.
+
+% ==============================================================================
+% PAGE 18 — APPLICATION DEMONSTRATION, RESULTS & CONCLUSION
+% ==============================================================================
+\section{Application Demonstration, Verification Results and Conclusion}
+
+\subsection{Live Application Screenshots}
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.235\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{assets/screenshots/01-landing-hero.png}
+    \caption{Landing (\texttt{/}).}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.235\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{assets/screenshots/02-overview.png}
+    \caption{Overview (\texttt{/app}).}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.235\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{assets/screenshots/04-dining-floor.png}
+    \caption{Dining Floor.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.235\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{assets/screenshots/05-sql-lab.png}
+    \caption{SQL Lab.}
+  \end{minipage}
+\end{figure}
+
+\subsection{Official ABL-2 Compliance and Verification Results}
+\begin{table}[H]
+  \centering
+  \caption{ABL-2 requirement compliance and live end-to-end verification summary (\texttt{python tests/e2e.py}, exit code 0).}
+  \label{tab:compliance}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}p{3.5cm}p{5.0cm}X@{}}
+    \toprule
+    \textbf{ABL-2 Requirement} & \textbf{Reservé Implementation} & \textbf{Verified Outcome} \\
+    \midrule
+    Minimum 6 relations & 8 base tables + 3 views & All 11 relations verified via \texttt{/api/records}. \\
+    1:1, 1:N, and M:N & Profile (1:1), Tables (1:N), Res. (M:N) & Verified via \texttt{INFORMATION\_SCHEMA} and ER. \\
+    6--10 complex SQL queries & 10 multi-table queries (\texttt{queries.py}) & All 10 executed cleanly (0.58--2.58 ms). \\
+    Minimum 2 triggers & 4 active MySQL triggers & Auto-profile, overlap rejection, audit pass. \\
+    Minimum 2 stored procedures & 4 active procedures & \texttt{Create}, \texttt{Assign}, \texttt{Cancel}, \texttt{Complete} pass. \\
+    Transactions \& Concurrency & \texttt{FOR UPDATE} + \texttt{ROLLBACK} & Concurrent test \texttt{[200, 400]}; rollback pass. \\
+    Normalization up to 2NF & 1NF $\rightarrow$ 2NF (and 3NF) & Composite-key and FD proofs in Section 7. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Conclusion, Limitations and Future Scope}
+Reservé successfully fulfills all academic DBMS objectives by integrating normalized relational modeling, trigger-enforced business rules, stored procedures, row-locked concurrency control, index optimization, and complementary MongoDB document storage inside a cohesive hospitality platform. Current limitations include simulated payment records (no live payment gateway), shape-based floor tiles without persisted \texttt{(x, y)} coordinates, and a local development Flask server without production authentication. Future enhancements include role-based staff authentication, drag-and-drop floor coordinates, and automated waitlist notifications.
+
+\subsection*{References}
+{\small
+\begin{enumerate}
+  \item SIT Tumakuru, Dept. of CSE, \textit{ABL-2 Micro Project Guidelines (S5CCSI01)}, 2026--27.
+  \item Oracle Corp., \textit{MySQL 8.0 Reference Manual}, \url{https://dev.mysql.com/doc/refman/8.0/en/}.
+  \item MongoDB Inc., \textit{MongoDB Manual \& PyMongo Docs}, \url{https://www.mongodb.com/docs/}.
+  \item Pallets Projects, \textit{Flask Documentation}, \url{https://flask.palletsprojects.com/}.
+  \item Reservé Repository, \url{https://github.com/manikumarkundena/reserve}.
+\end{enumerate}
+}
+
+\end{document}

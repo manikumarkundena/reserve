@@ -9,6 +9,9 @@ __pycache__/
 *$py.class
 *.egg-info/
 
+# LaTeX temporary build files
+docs/report/build/
+
 # OS / Editor
 .DS_Store
 Thumbs.db
