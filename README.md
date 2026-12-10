@@ -17,12 +17,12 @@ Reservé is both a multi-restaurant hospitality operations workspace and a compl
    - To use MongoDB Atlas: `MONGO_URL=mongodb+srv://<user>:<password>@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority`
 3. **Initialize or migrate schema (optional if `tableledger` already exists):**
    - Fresh install: run `sql/schema.sql` in MySQL Workbench or MySQL CLI.
-   - Existing `tableledger` database: click **Migrate & Seed** in the top bar (runs idempotent `sql/migrate.py` without erasing existing data).
+   - Existing `tableledger` database: open **DB Status** in the workspace (`/app`) and run **Migrate & Seed** (runs idempotent `sql/migrate.py` without erasing existing data).
 4. **Start the application:**
    ```powershell
    .\start.ps1
    ```
-   Then open **http://127.0.0.1:8000**.
+   Then open **http://127.0.0.1:8000/** (public landing page) or **http://127.0.0.1:8000/app** (operational workspace & Database Studio).
 
 ## Key Features
 

@@ -1094,42 +1094,47 @@ def mongo_api():
             )
 
         if op == "updateOne":
+            before_docs = list(col.find({"restaurant_id": rid}, {"_id": 0}))
             res = col.update_one({"restaurant_id": rid, "menu.name": dish_name}, {"$set": {"menu.$.price": price}})
             docs = list(col.find({"restaurant_id": rid}, {"_id": 0}))
             return app.response_class(
-                dumps({"operation": "updateOne ($set positional)", "collection": col_name, "affected": res.modified_count, "documents": docs, "shell_query": f"db.restaurant_details.updateOne({{restaurant_id: {rid}, 'menu.name': '{dish_name}'}}, {{$set: {{'menu.$.price': {price}}}}})"}),
+                dumps({"operation": "updateOne ($set positional)", "collection": col_name, "affected": res.modified_count, "before_documents": before_docs, "documents": docs, "purpose": "Update the price of an embedded dish inside a restaurant menu document.", "explanation": "Uses positional operator menu.$.price to update only the matching dish element.", "shell_query": f"db.restaurant_details.updateOne({{restaurant_id: {rid}, 'menu.name': '{dish_name}'}}, {{$set: {{'menu.$.price': {price}}}}})"}),
                 mimetype="application/json",
             )
 
         if op == "updateMany":
+            before_docs = list(col.find({"rating": {"$gte": 4.5}}, {"_id": 0}))
             res = col.update_many({"rating": {"$gte": 4.5}}, {"$inc": {"rating": 0.0}})
             docs = list(col.find({"rating": {"$gte": 4.5}}, {"_id": 0}))
             return app.response_class(
-                dumps({"operation": "updateMany ($gte + $inc)", "collection": col_name, "affected": res.matched_count, "documents": docs, "shell_query": "db.restaurant_details.updateMany({rating: {$gte: 4.5}}, {$inc: {rating: 0}})"}),
+                dumps({"operation": "updateMany ($gte + $inc)", "collection": col_name, "affected": res.matched_count, "before_documents": before_docs, "documents": docs, "purpose": "Batch-update multiple restaurant documents matching a rating threshold.", "explanation": "Matches all documents with rating >= 4.5 and applies $inc atomically per document.", "shell_query": "db.restaurant_details.updateMany({rating: {$gte: 4.5}}, {$inc: {rating: 0}})"}),
                 mimetype="application/json",
             )
 
         if op == "deleteOne":
             if col_name == "restaurant_details":
+                before_docs = list(col.find({"restaurant_id": rid}, {"_id": 0}))
                 res = col.update_one({"restaurant_id": rid}, {"$pull": {"menu": {"name": dish_name}}})
                 docs = list(col.find({"restaurant_id": rid}, {"_id": 0}))
                 return app.response_class(
-                    dumps({"operation": "updateOne ($pull embedded item)", "collection": col_name, "affected": res.modified_count, "documents": docs, "shell_query": f"db.restaurant_details.updateOne({{restaurant_id: {rid}}}, {{$pull: {{menu: {{name: '{dish_name}'}}}}}})"}),
+                    dumps({"operation": "updateOne ($pull embedded item)", "collection": col_name, "affected": res.modified_count, "before_documents": before_docs, "documents": docs, "purpose": "Remove a specific dish from a restaurant's embedded menu array.", "explanation": "$pull removes matching array elements without deleting the parent restaurant document.", "shell_query": f"db.restaurant_details.updateOne({{restaurant_id: {rid}}}, {{$pull: {{menu: {{name: '{dish_name}'}}}}}})"}),
                     mimetype="application/json",
                 )
+            before_docs = list(col.find({"restaurant_id": rid}))
             res = col.delete_one({"restaurant_id": rid})
             docs = list(col.find({}))
             return app.response_class(
-                dumps({"operation": "deleteOne", "collection": col_name, "affected": res.deleted_count, "documents": docs, "shell_query": f"db.{col_name}.deleteOne({{restaurant_id: {rid}}})"}),
+                dumps({"operation": "deleteOne", "collection": col_name, "affected": res.deleted_count, "before_documents": before_docs, "documents": docs, "purpose": "Delete a single top-level document matching restaurant_id.", "explanation": "Removes one document from the collection (distinct from $pull on an array).", "shell_query": f"db.{col_name}.deleteOne({{restaurant_id: {rid}}})"}),
                 mimetype="application/json",
             )
 
         if op == "deleteMany":
             demo = mdb["demo_lab"]
+            before_docs = list(demo.find({}))
             res = demo.delete_many({"active": True})
             docs = list(demo.find({}))
             return app.response_class(
-                dumps({"operation": "deleteMany (sandboxed demo_lab)", "collection": "demo_lab", "affected": res.deleted_count, "documents": docs, "shell_query": "db.demo_lab.deleteMany({active: true})"}),
+                dumps({"operation": "deleteMany (sandboxed demo_lab)", "collection": "demo_lab", "affected": res.deleted_count, "before_documents": before_docs, "documents": docs, "purpose": "Remove all active demonstration documents in the sandboxed demo_lab collection.", "explanation": "Demonstrates bulk document deletion safely isolated from restaurant_details.", "shell_query": "db.demo_lab.deleteMany({active: true})"}),
                 mimetype="application/json",
             )
 

@@ -14,9 +14,10 @@
         <span class="w-wordmark">RESERVÉ</span>
       </a>
       <nav class="w-links" aria-label="Primary landing navigation">
-        <a href="#platform">Platform</a>
-        <a href="#intelligence">Dining Intelligence</a>
-        <a href="#technology">Technology</a>
+        <a href="#overview">Overview</a>
+        <a href="#showcase">Workspace</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#technology">Architecture</a>
       </nav>
       <div class="w-nav-cta">
         <a href="/app" class="w-btn w-btn-gold">Enter Workspace</a>
@@ -25,132 +26,81 @@
   </header>
 
   <main>
-    <!-- Hero -->
+    <!-- 1. Editorial Hero -->
     <section class="w-hero">
-      <div class="w-hero-glow" aria-hidden="true"></div>
-      <div class="w-container w-hero-grid">
+      <img src="/static/assets/hero-dining.jpg" alt="Fine dining restaurant interior with forest green banquettes and warm brass lighting" class="w-hero-img">
+      <div class="w-hero-scrim" aria-hidden="true"></div>
+      <div class="w-container w-hero-inner">
         <div class="w-hero-copy">
           <div class="w-eyebrow">HOSPITALITY OPERATIONS &amp; DINING INTELLIGENCE</div>
           <h1>Exceptional dining begins behind the scenes.</h1>
           <p class="w-sub">Reservé brings reservations, table availability, guest preferences and dining intelligence together in one beautifully orchestrated workspace.</p>
           <div class="w-cta-row">
             <a href="/app" class="w-btn w-btn-gold">Enter Workspace →</a>
-            <a href="#platform" class="w-btn w-btn-ghost">Discover Reservé</a>
-          </div>
-          <div class="w-trust-row">
-            <span>Multi-Restaurant Orchestration</span>
-            <span>·</span>
-            <span>Interval-Accurate Floor</span>
-            <span>·</span>
-            <span>MySQL 8.0 &amp; MongoDB</span>
-          </div>
-        </div>
-
-        <!-- Signature Architectural Restaurant Floor Illustration -->
-        <div class="w-hero-visual">
-          <div class="w-arch-frame">
-            <div class="w-arch-head">
-              <span>EVENING SERVICE CHOREOGRAPHY</span>
-              <span class="w-sim-tag">SIMULATED SHOWCASE</span>
-            </div>
-
-            <div class="w-arch-canvas">
-              <svg viewBox="0 0 520 350" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architectural dining room illustration">
-                <defs>
-                  <radialGradient id="sconceGlow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#C8A96B" stop-opacity="0.34"/>
-                    <stop offset="100%" stop-color="#C8A96B" stop-opacity="0"/>
-                  </radialGradient>
-                </defs>
-                <!-- Architectural floor & walls -->
-                <rect width="520" height="350" rx="12" fill="#0F2922"/>
-                <rect x="14" y="14" width="492" height="322" rx="8" fill="none" stroke="#C8A96B" stroke-opacity="0.22" stroke-width="1"/>
-                <!-- Window bays along top wall -->
-                <line x1="60" y1="14" x2="140" y2="14" stroke="#E8C987" stroke-width="3" stroke-opacity="0.55"/>
-                <line x1="210" y1="14" x2="310" y2="14" stroke="#E8C987" stroke-width="3" stroke-opacity="0.55"/>
-                <line x1="380" y1="14" x2="460" y2="14" stroke="#E8C987" stroke-width="3" stroke-opacity="0.55"/>
-                <!-- Ambient lighting -->
-                <circle cx="105" cy="95" r="65" fill="url(#sconceGlow)"/>
-                <circle cx="265" cy="180" r="90" fill="url(#sconceGlow)"/>
-                <circle cx="415" cy="95" r="65" fill="url(#sconceGlow)"/>
-
-                <!-- Host Podium (Bottom Left) -->
-                <rect x="34" y="274" width="68" height="34" rx="6" fill="#183C32" stroke="#C8A96B" stroke-opacity="0.5"/>
-                <text x="68" y="295" text-anchor="middle" fill="#E8C987" font-size="9.5" letter-spacing="1">HOST</text>
-
-                <!-- Table T1: Round 2-top with chairs -->
-                <g class="arch-table" id="archT1">
-                  <circle cx="105" cy="58" r="7" fill="#234D41"/><circle cx="105" cy="132" r="7" fill="#234D41"/>
-                  <circle cx="105" cy="95" r="26" fill="#1B4338" stroke="#A7B9A8" stroke-width="1.6"/>
-                  <text x="105" y="99" text-anchor="middle" fill="#F7F5EF" font-family="Georgia,serif" font-size="13">T1</text>
-                </g>
-
-                <!-- Table T2: Round 4-top (Spotlighted Target Table) -->
-                <g class="arch-table" id="archT2">
-                  <circle cx="260" cy="54" r="7" fill="#234D41"/><circle cx="260" cy="136" r="7" fill="#234D41"/>
-                  <circle cx="218" cy="95" r="7" fill="#234D41"/><circle cx="302" cy="95" r="7" fill="#234D41"/>
-                  <circle id="t2Ring" cx="260" cy="95" r="31" fill="#1F4A3E" stroke="#C8A96B" stroke-width="2.2"/>
-                  <text x="260" y="93" text-anchor="middle" fill="#FFF9EC" font-family="Georgia,serif" font-size="14">T2</text>
-                  <text id="t2Label" x="260" y="108" text-anchor="middle" fill="#E8C987" font-size="8.5">4 SEATS</text>
-                </g>
-
-                <!-- Table T3: Window Booth -->
-                <g class="arch-table" id="archT3">
-                  <rect x="368" y="54" width="94" height="12" rx="5" fill="#234D41"/>
-                  <rect x="372" y="72" width="86" height="44" rx="8" fill="#1B4338" stroke="#A7B9A8" stroke-width="1.5"/>
-                  <text x="415" y="98" text-anchor="middle" fill="#F7F5EF" font-family="Georgia,serif" font-size="13">T3</text>
-                </g>
-
-                <!-- Table T4: Chef's Rectangular 6-top -->
-                <g class="arch-table" id="archT4">
-                  <circle cx="215" cy="176" r="6.5" fill="#234D41"/><circle cx="260" cy="176" r="6.5" fill="#234D41"/><circle cx="305" cy="176" r="6.5" fill="#234D41"/>
-                  <circle cx="215" cy="242" r="6.5" fill="#234D41"/><circle cx="260" cy="242" r="6.5" fill="#234D41"/><circle cx="305" cy="242" r="6.5" fill="#234D41"/>
-                  <rect x="190" y="186" width="140" height="46" rx="8" fill="#1B4338" stroke="#A7B9A8" stroke-width="1.5"/>
-                  <text x="260" y="213" text-anchor="middle" fill="#F7F5EF" font-family="Georgia,serif" font-size="13">T4 · 6 SEATS</text>
-                </g>
-
-                <!-- Table T5: Private Corner -->
-                <g class="arch-table" id="archT5">
-                  <rect x="376" y="182" width="78" height="54" rx="10" fill="#16362D" stroke="#6E8277" stroke-dasharray="4 3" stroke-width="1.4"/>
-                  <text x="415" y="213" text-anchor="middle" fill="#A7B9A8" font-family="Georgia,serif" font-size="12">T5</text>
-                </g>
-              </svg>
-
-              <!-- Single Refined Contextual Reservation Overlay -->
-              <div class="w-overlay-card" id="heroOverlay">
-                <div class="w-overlay-badge" id="stageBadge">1 · Reservation Received</div>
-                <div class="w-overlay-title" id="stageTitle">Meera Nair · Party of 4 · 19:30–21:00</div>
-                <div class="w-overlay-desc" id="stageDesc">Request validated against operating hours and party capacity.</div>
-              </div>
-            </div>
-
-            <div class="w-stage-pills" id="stagePills" aria-label="Reservation lifecycle stages">
-              <button type="button" class="w-stage-pill active" data-stage="0">Received</button>
-              <button type="button" class="w-stage-pill" data-stage="1">Eligible Table</button>
-              <button type="button" class="w-stage-pill" data-stage="2">Allocated</button>
-              <button type="button" class="w-stage-pill" data-stage="3">Seated</button>
-              <button type="button" class="w-stage-pill" data-stage="4">Completed</button>
-            </div>
+            <a href="#overview" class="w-btn w-btn-ghost">Explore Platform</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Editorial Product Showcase -->
-    <section id="platform" class="w-section">
+    <!-- 2. Product Overview -->
+    <section id="overview" class="w-section">
       <div class="w-container">
         <div class="w-section-head">
-          <div class="w-eyebrow">THE PLATFORM</div>
-          <h2>Orchestrated for calm, precise hospitality.</h2>
-          <p>Every operational surface is built to reduce floor friction while keeping database integrity verifiable.</p>
+          <div class="w-eyebrow">PRODUCT OVERVIEW</div>
+          <h2>Calm coordination for every dining room.</h2>
+          <p>Managing reservations across multiple outlets requires more than a static spreadsheet. Reservé prevents overlapping bookings, matches party sizes to active tables, preserves guest preferences, and gives managers clear operational visibility.</p>
+        </div>
+        <div class="w-pillars">
+          <div class="w-pillar">
+            <strong>Zero Double-Booking</strong>
+            <p>Interval checks and row-level locking ensure two parties are never assigned to the same table at the same time.</p>
+          </div>
+          <div class="w-pillar">
+            <strong>Capacity &amp; Outlet Fit</strong>
+            <p>Eligible tables are filtered automatically by restaurant outlet, active status, and minimum seating capacity.</p>
+          </div>
+          <div class="w-pillar">
+            <strong>Personal Hospitality</strong>
+            <p>Each guest profile tracks seating preferences, dietary notes, and VIP tier from their very first booking.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Actual Workspace Showcase -->
+    <section id="showcase" class="w-section w-section-tint">
+      <div class="w-container">
+        <div class="w-showcase-split">
+          <div class="w-showcase-copy">
+            <div class="w-eyebrow">THE WORKSPACE</div>
+            <h2>One operational studio for hosts, managers, and database inspection.</h2>
+            <p>From morning prep to evening service, Reservé keeps today’s reservations, peak-window occupancy, outlet performance, and booking history in clear view—with transparent SQL inspection available on every panel.</p>
+            <div class="w-cta-row">
+              <a href="/app" class="w-btn w-btn-forest">Open Live Workspace →</a>
+              <a href="/app?page=Demo+Guide" class="w-btn w-btn-outline">Faculty Demo Guide</a>
+            </div>
+          </div>
+          <div class="w-showcase-media">
+            <img src="/static/assets/workspace-preview.png" alt="Reservé operational overview dashboard showing live KPIs, restaurant performance, and reservation trends" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Core Operational Capabilities -->
+    <section id="capabilities" class="w-section">
+      <div class="w-container">
+        <div class="w-section-head">
+          <div class="w-eyebrow">CORE CAPABILITIES</div>
+          <h2>Orchestrated for every stage of service.</h2>
         </div>
 
-        <!-- Feature 1: Reservation Management -->
         <div class="w-editorial-row">
           <div class="w-editorial-copy">
             <span class="w-step-num">01 · RESERVATION MANAGEMENT</span>
             <h3>Every booking guided from inquiry to farewell.</h3>
-            <p>Hosts capture party size, arrival window, booking source, and special requests in seconds. Status transitions—Pending, Confirmed, Seated, Completed, Cancelled, and No-show—are enforced by database rules and automatically logged.</p>
+            <p>Hosts record arrival and departure times, party size, booking source, and special requests. Status transitions—Pending, Confirmed, Seated, Completed, Cancelled, and No-show—are validated and logged automatically.</p>
             <a href="/app?page=Reservations" class="w-link">Open Reservations →</a>
           </div>
           <div class="w-editorial-visual w-panel-dark">
@@ -161,34 +111,32 @@
               <span class="w-chip">Seated</span><span class="w-arrow">→</span>
               <span class="w-chip">Completed</span>
             </div>
-            <p class="w-panel-note">Every transition appends an immutable entry to <code>ReservationAudit</code> via trigger.</p>
+            <p class="w-panel-note">Every status transition appends a sequential audit record to <code>ReservationAudit</code>.</p>
           </div>
         </div>
 
-        <!-- Feature 2: Intelligent Table Allocation -->
         <div class="w-editorial-row w-reverse">
           <div class="w-editorial-copy">
             <span class="w-step-num">02 · INTELLIGENT TABLE ALLOCATION</span>
-            <h3>Back-to-back seatings without double-booking.</h3>
-            <p>Availability is computed dynamically across your chosen time window. A table reserved until 19:00 becomes immediately eligible for a 19:00 seating, while overlapping requests are blocked under row-level locks.</p>
+            <h3>Back-to-back seatings without conflict.</h3>
+            <p>Table availability is calculated across exact time intervals. A table booked from 17:30 to 19:00 becomes immediately available for a 19:00 seating, while any overlapping request is rejected.</p>
             <a href="/app?page=Dining+floor" class="w-link">Inspect Dining Floor →</a>
           </div>
           <div class="w-editorial-visual w-panel-ivory">
-            <div class="w-mini-head" style="color:var(--muted)">HALF-OPEN INTERVAL LOGIC (ILLUSTRATIVE)</div>
+            <div class="w-mini-head" style="color:var(--muted)">TIME-INTERVAL AVAILABILITY</div>
             <div class="w-timeline">
-              <div class="w-slot occupied"><span>17:30 – 19:00 · Existing Booking</span></div>
-              <div class="w-slot valid"><span>19:00 – 20:30 · Boundary Allowed ✓</span></div>
-              <div class="w-slot conflict"><span>18:30 – 19:30 · Overlap Blocked ✕</span></div>
+              <div class="w-slot occupied"><span>17:30 – 19:00 · Existing Confirmed Booking</span></div>
+              <div class="w-slot valid"><span>19:00 – 20:30 · Adjacent Seating Allowed ✓</span></div>
+              <div class="w-slot conflict"><span>18:30 – 19:30 · Overlapping Request Blocked ✕</span></div>
             </div>
           </div>
         </div>
 
-        <!-- Feature 3: Guest Profiles & Preferences -->
-        <div id="intelligence" class="w-editorial-row">
+        <div class="w-editorial-row">
           <div class="w-editorial-copy">
             <span class="w-step-num">03 · GUEST PROFILES &amp; PREFERENCES</span>
-            <h3>Remember dietary needs and seating preferences effortlessly.</h3>
-            <p>Registering a guest automatically initializes their 1:1 profile—capturing window or booth preferences, dietary notes, and VIP tier so hosts welcome returning diners personally.</p>
+            <h3>Personal context from the very first visit.</h3>
+            <p>Registering a guest automatically initializes their 1:1 profile—capturing preferred seating, dietary notes, and VIP tier so staff deliver thoughtful service on every return visit.</p>
             <a href="/app?page=Customers" class="w-link">Explore Guest Directory →</a>
           </div>
           <div class="w-editorial-visual w-panel-ivory">
@@ -202,51 +150,50 @@
           </div>
         </div>
 
-        <!-- Feature 4: Dining Analytics -->
         <div class="w-editorial-row w-reverse">
           <div class="w-editorial-copy">
-            <span class="w-step-num">04 · DINING ANALYTICS</span>
-            <h3>Operational clarity across every restaurant outlet.</h3>
-            <p>Track peak-window occupancy, restaurant booking volume, repeat multi-outlet guests, and cancellation rates—all computed directly from live database views and aggregate queries.</p>
-            <a href="/app?page=Analytics" class="w-link">View Dining Analytics →</a>
+            <span class="w-step-num">04 · MULTI-RESTAURANT ANALYTICS</span>
+            <h3>Clear operational visibility across outlets.</h3>
+            <p>Compare reservation volume, demo deposit revenue, peak-window occupancy, and cancellation rates across partner restaurants—all derived directly from live database views and queries.</p>
+            <a href="/app?page=Analytics" class="w-link">View Analytics →</a>
           </div>
           <div class="w-editorial-visual w-panel-dark">
-            <div class="w-mini-head">MULTI-OUTLET INTELLIGENCE</div>
+            <div class="w-mini-head">OUTLET INTELLIGENCE</div>
             <div class="w-bars-preview">
-              <div><span>Occupancy Tracking</span><i style="width:78%"></i></div>
+              <div><span>Peak Occupancy Tracking</span><i style="width:78%"></i></div>
               <div><span>Table Utilization</span><i style="width:91%"></i></div>
-              <div><span>Repeat Guest Retention</span><i style="width:66%"></i></div>
+              <div><span>Repeat Multi-Outlet Guests</span><i style="width:66%"></i></div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Database Technology Storytelling -->
+    <!-- 5. Database Engineering Foundation -->
     <section id="technology" class="w-section w-section-tint">
       <div class="w-container">
         <div class="w-section-head">
           <div class="w-eyebrow">ENGINEERING FOUNDATION</div>
           <h2>Beautiful on the surface. Precise underneath.</h2>
-          <p>Reservé pairs an ACID relational core in MySQL 8.0 with flexible document storage in MongoDB.</p>
+          <p>Reservé combines an ACID-compliant relational core in MySQL 8.0 with flexible document storage in MongoDB.</p>
         </div>
 
         <div class="w-arch-strip">
           <div class="w-arch-node">
             <strong>MySQL Relational Integrity</strong>
-            <p>8 normalized 3NF tables, 3 views, and genuine weak-entity audit trails.</p>
+            <p>8 normalized tables, 3 views, and composite-key audit history.</p>
           </div>
           <div class="w-arch-node">
             <strong>Transaction-Safe Bookings</strong>
-            <p><code>AssignTable</code> uses <code>START TRANSACTION</code> and <code>FOR UPDATE</code> row locking.</p>
+            <p><code>AssignTable</code> locks target tables with <code>FOR UPDATE</code> inside transactions.</p>
           </div>
           <div class="w-arch-node">
             <strong>Triggers &amp; Procedures</strong>
-            <p>4 triggers &amp; 4 stored procedures enforce profiles, overlaps, and state transitions.</p>
+            <p>4 triggers and 4 stored procedures enforce capacity, intervals, and status rules.</p>
           </div>
           <div class="w-arch-node">
             <strong>MongoDB Documents</strong>
-            <p>Embedded restaurant menus, dietary tags, and reviews via PyMongo aggregation.</p>
+            <p>Restaurant menus, dietary tags, and reviews via PyMongo aggregation.</p>
           </div>
         </div>
 
@@ -258,11 +205,11 @@
       </div>
     </section>
 
-    <!-- Final CTA -->
+    <!-- 6. Final CTA -->
     <section class="w-cta-banner">
       <div class="w-container w-cta-inner">
         <h2>Run Every Service Beautifully.</h2>
-        <p>Enter the operational workspace or inspect the live ER diagrams, SQL demonstrations, and MongoDB studio.</p>
+        <p>Enter the operational workspace or inspect the ER diagrams, SQL demonstrations, and MongoDB studio.</p>
         <div class="w-cta-row" style="justify-content:center">
           <a href="/app" class="w-btn w-btn-gold">Enter Workspace</a>
           <a href="/app?page=Database+design" class="w-btn w-btn-ghost">Explore Database Studio</a>

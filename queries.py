@@ -36,9 +36,6 @@ SQL_CATALOG = [
         "explanation": "Combines three normalized tables using foreign key joins so guest and restaurant details are displayed alongside each booking.",
         "clauses": "INNER JOIN matches rows with valid foreign keys; ORDER BY sorts newest reservations first.",
         "expected": "One row per reservation with resolved customer and restaurant names.",
-        "viva": [
-            "Why store customer_id instead of customer_name in Reservation? To satisfy 3NF and avoid update anomalies when a guest changes their phone or email."
-        ],
     },
     {
         "id": "restaurant-booking-counts",
@@ -61,9 +58,6 @@ SQL_CATALOG = [
         "explanation": "Uses LEFT JOIN so restaurants with zero bookings still appear with 0 instead of being dropped.",
         "clauses": "COUNT(DISTINCT r.id) prevents double-counting if multiple payments exist; COALESCE converts NULL revenue to 0.",
         "expected": "One summary row per restaurant.",
-        "viva": [
-            "Why LEFT JOIN instead of INNER JOIN? INNER JOIN would omit restaurants that have not yet received any reservations."
-        ],
     },
     {
         "id": "customers-above-avg-bookings",
@@ -91,9 +85,6 @@ SQL_CATALOG = [
         "explanation": "The inner derived table computes each customer's booking count, the middle subquery computes the overall average, and HAVING filters customers above that average.",
         "clauses": "HAVING filters grouped rows after aggregation; the subquery is non-correlated because it executes independently once.",
         "expected": "Repeat customers with above-average reservation counts.",
-        "viva": [
-            "Is this correlated or non-correlated? Non-correlated: the inner query does not reference the outer Customer row `c`."
-        ],
     },
     {
         "id": "restaurants-above-avg-revenue",
@@ -113,9 +104,6 @@ SQL_CATALOG = [
         "explanation": "Queries the RestaurantCounts view and compares each restaurant's revenue against the scalar average returned by the non-correlated subquery.",
         "clauses": "Single-row scalar subquery returns one number; WHERE filters rows exceeding it.",
         "expected": "High-performing restaurants above the portfolio average.",
-        "viva": [
-            "What happens if the inner query returns more than one row with `>`? MySQL raises Error 1242 (Subquery returns more than 1 row)."
-        ],
     },
     {
         "id": "customers-never-reserved",
@@ -136,9 +124,6 @@ SQL_CATALOG = [
         "explanation": "For each outer Customer row `c`, the inner query checks whether any Reservation exists with `r.customer_id = c.id`. If none exists, `NOT EXISTS` is true.",
         "clauses": "Correlated subquery references `c.id` from the outer query; short-circuits on the first matching row.",
         "expected": "Customers with no rows in Reservation (e.g., Priya Menon in demo data).",
-        "viva": [
-            "Why prefer NOT EXISTS over NOT IN? NOT IN fails silently (returns empty set) if the subquery contains any NULL value."
-        ],
     },
     {
         "id": "available-tables-interval",
@@ -167,9 +152,6 @@ SQL_CATALOG = [
         "explanation": "Evaluates each table `t` against active assignments using the half-open interval overlap condition `existing_start < requested_end AND existing_end > requested_start`.",
         "clauses": "Correlated `a.table_id = t.id` checks conflicts per table; boundary-touching bookings (ending at 19:00 or starting at 20:30) do NOT conflict.",
         "expected": "Only active tables with capacity >= 4 and zero overlapping active reservations.",
-        "viva": [
-            "Why `<` and `>` instead of `<=` and `>=`? Strict inequalities allow back-to-back bookings at 19:00 without false conflicts."
-        ],
     },
     {
         "id": "restaurants-min-confirmed",
@@ -190,9 +172,6 @@ SQL_CATALOG = [
         "explanation": "WHERE filters rows to Confirmed status before grouping; HAVING filters the resulting restaurant groups.",
         "clauses": "WHERE runs before GROUP BY; HAVING runs after GROUP BY.",
         "expected": "Restaurants with confirmed bookings.",
-        "viva": [
-            "What is the difference between WHERE and HAVING? WHERE filters individual rows before aggregation; HAVING filters aggregated groups."
-        ],
     },
     {
         "id": "customers-multiple-restaurants",
@@ -214,9 +193,6 @@ SQL_CATALOG = [
         "explanation": "Demonstrates the M:N relationship between Customer and Restaurant resolved through Reservation.",
         "clauses": "COUNT(DISTINCT r.restaurant_id) counts unique restaurants visited per customer.",
         "expected": "Multi-restaurant diners (e.g., Karthik Iyer in demo data).",
-        "viva": [
-            "How is M:N between Customer and Restaurant represented in MySQL? Through the associative entity Reservation containing foreign keys to both."
-        ],
     },
     {
         "id": "highest-utilization-tables",
@@ -244,9 +220,6 @@ SQL_CATALOG = [
         "explanation": "Compares each table's assignment count against all tables in the same restaurant (`t2.restaurant_id = t.restaurant_id`).",
         "clauses": "`>= ALL` succeeds when a table's count is greater than or equal to every peer table in its restaurant.",
         "expected": "Top-utilized table(s) per restaurant.",
-        "viva": [
-            "Why is `t2.restaurant_id = t.restaurant_id` needed? It scopes the comparison to tables within the same restaurant, making the subquery correlated."
-        ],
     },
     {
         "id": "restaurant-cancellation-rates",
@@ -268,9 +241,6 @@ SQL_CATALOG = [
         "explanation": "Computes cancellation KPIs safely using `NULLIF(..., 0)` to avoid division-by-zero when a restaurant has no bookings.",
         "clauses": "CASE expression inside SUM performs conditional counting; ROUND formats to 2 decimal places.",
         "expected": "Cancellation percentage per restaurant.",
-        "viva": [
-            "Why use NULLIF(COUNT(r.id), 0)? To prevent division-by-zero errors on restaurants with 0 reservations."
-        ],
     },
     # --- 2. ADDITIONAL JOINS & SUBQUERIES ---
     {
@@ -291,7 +261,6 @@ SQL_CATALOG = [
         "explanation": "Chained LEFT JOINs preserve every DiningTable even when no TableAssignment exists.",
         "clauses": "Unmatched right-side columns appear as NULL.",
         "expected": "All dining tables with NULL reservation columns where unassigned.",
-        "viva": ["What happens if you put `r.status = 'Confirmed'` in WHERE instead of ON? It turns the LEFT JOIN into an INNER JOIN."],
     },
     {
         "id": "self-join-same-restaurant-peers",
@@ -315,7 +284,6 @@ SQL_CATALOG = [
         "explanation": "Joins DiningTable to itself (`t1` and `t2`) to find complementary table pairs in the same restaurant without duplicate symmetric pairs (`t1.table_number < t2.table_number`).",
         "clauses": "`t1.table_number < t2.table_number` avoids pairing a table with itself or listing (A,B) and (B,A).",
         "expected": "Valid adjacent-merge candidates for large parties.",
-        "viva": ["Why use `t1.id < t2.id` in a self-join? To eliminate self-pairs and reverse duplicates."],
     },
     {
         "id": "relational-division-all-restaurants",
@@ -342,7 +310,6 @@ SQL_CATALOG = [
         "explanation": "Implements relational division: 'There does not exist a restaurant where this customer does NOT have a Completed reservation.'",
         "clauses": "Double nested `NOT EXISTS` expresses universal quantification (FOR ALL) in SQL.",
         "expected": "Customers who have completed bookings at every listed restaurant (empty if none visited all).",
-        "viva": ["How do you express 'FOR ALL' in SQL without a FORALL keyword? Using double negation with `NOT EXISTS ... NOT EXISTS`."],
     },
     # --- 3. FUNDAMENTALS ---
     {
@@ -356,7 +323,6 @@ SQL_CATALOG = [
         "explanation": "Demonstrates basic projection (SELECT), selection (WHERE), sorting (ORDER BY), and row limiting (LIMIT).",
         "clauses": "WHERE filters before sorting; LIMIT caps output size.",
         "expected": "Confirmed reservations sorted earliest-first.",
-        "viva": ["What is the logical execution order of SELECT, FROM, WHERE, ORDER BY, LIMIT? FROM -> WHERE -> SELECT -> ORDER BY -> LIMIT."],
     },
     {
         "id": "fundamental-distinct",
@@ -369,7 +335,6 @@ SQL_CATALOG = [
         "explanation": "DISTINCT removes duplicate location values from the result set.",
         "clauses": "DISTINCT applies across all selected columns.",
         "expected": "Unique city names.",
-        "viva": ["Does DISTINCT treat multiple NULLs as one? Yes, in SQL DISTINCT groups all NULLs together."],
     },
     {
         "id": "fundamental-between-in",
@@ -382,7 +347,6 @@ SQL_CATALOG = [
         "explanation": "BETWEEN is inclusive of both endpoints (4 and 8); IN checks membership in a discrete set.",
         "clauses": "`BETWEEN 4 AND 8` is equivalent to `>= 4 AND <= 8`.",
         "expected": "Active tables seating 4 to 8 guests.",
-        "viva": ["Is BETWEEN inclusive or exclusive? Inclusive of both lower and upper bounds."],
     },
     {
         "id": "fundamental-like-isnull",
@@ -401,7 +365,6 @@ SQL_CATALOG = [
         "explanation": "NULL cannot be compared with `= NULL`; SQL requires `IS NULL`. `LIKE 'A%'` matches any string starting with 'A'.",
         "clauses": "`%` matches zero or more characters; `_` matches exactly one character.",
         "expected": "Reservations with NULL special_requests or customer names beginning with A.",
-        "viva": ["Why does `special_requests = NULL` return no rows? Because any comparison with NULL evaluates to UNKNOWN, not TRUE."],
     },
     {
         "id": "fundamental-aggregates",
@@ -421,7 +384,6 @@ SQL_CATALOG = [
         "explanation": "Aggregates all rows in Reservation into a single summary row.",
         "clauses": "Aggregate functions ignore NULL values (except COUNT(*)).",
         "expected": "Single row with 5 summary metrics.",
-        "viva": ["Difference between COUNT(*) and COUNT(column)? COUNT(*) counts all rows including NULLs; COUNT(column) skips NULLs."],
     },
     # --- 4. ADVANCED CONCEPTS (Views, EXPLAIN, Indexes, Audit) ---
     {
@@ -435,7 +397,6 @@ SQL_CATALOG = [
         "explanation": "Views encapsulate complex multi-table joins into a virtual relation for reuse and cleaner application queries.",
         "clauses": "Queries against a view are merged with the view's SELECT definition by the optimizer.",
         "expected": "Formatted booking ledger with assigned table numbers.",
-        "viva": ["Does a standard MySQL view store data physically? No, it stores only the query definition; data comes from base tables dynamically."],
     },
     {
         "id": "advanced-explain-index",
@@ -448,9 +409,6 @@ SQL_CATALOG = [
         "explanation": "EXPLAIN outputs the optimizer's execution plan, showing `type`, `possible_keys`, `key`, `rows`, and `Extra`.",
         "clauses": "Composite index `ix_slot` follows leftmost-prefix matching on `restaurant_id` and `start_time`.",
         "expected": "Execution plan row showing `key = ix_slot` and `type = range` (or `ref`).",
-        "viva": [
-            "Why is `restaurant_id` first in `ix_slot`? Because queries almost always filter by a specific restaurant first, then by time range (leftmost prefix rule)."
-        ],
     },
     {
         "id": "advanced-audit-history",
@@ -469,8 +427,5 @@ SQL_CATALOG = [
         "explanation": "ReservationAudit has composite PK `(reservation_id, change_no)` where `change_no` is a partial key dependent on `reservation_id`.",
         "clauses": "Populated automatically by `AFTER UPDATE ON Reservation` trigger whenever status changes.",
         "expected": "Chronological state transition history per reservation.",
-        "viva": [
-            "Why is ReservationAudit a genuine weak entity? Its primary key `(reservation_id, change_no)` includes the owner's PK and it cannot be uniquely identified without `reservation_id`."
-        ],
     },
 ]

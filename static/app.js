@@ -190,6 +190,9 @@
       if (state.page === 'Overview') {
         const qs = new URLSearchParams(state.overviewFilter).toString();
         const [d, rests] = await Promise.all([api('overview?' + qs), api('records?table=Restaurant&limit=100')]);
+        const selectedRestName = state.overviewFilter.restaurant_id
+          ? (rests.rows.find(r => String(r.id) === String(state.overviewFilter.restaurant_id))?.name || 'Selected Outlet')
+          : 'Global (all outlets)';
         const c = d.counts;
         const maxTrend = Math.max(1, ...d.trends.map(t => t.bookings || 0));
 
@@ -214,12 +217,12 @@
           </div>
 
           <div class="kpi-grid">
-            <div class="kpi-card"><div class="kpi-label">Today's Reservations</div><div class="kpi-value">${c.today_reservations}</div><div class="kpi-sub">For ${esc(d.date)}</div></div>
-            <div class="kpi-card"><div class="kpi-label">Confirmed Active</div><div class="kpi-value">${c.confirmed_reservations}</div><div class="kpi-sub">Table assigned</div></div>
-            <div class="kpi-card"><div class="kpi-label">Guests Expected</div><div class="kpi-value">${c.guests_expected}</div><div class="kpi-sub">Confirmed &amp; Seated</div></div>
+            <div class="kpi-card"><div class="kpi-label">Today's Reservations</div><div class="kpi-value">${c.today_reservations}</div><div class="kpi-sub">${esc(selectedRestName)} · ${esc(d.date)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Confirmed Active</div><div class="kpi-value">${c.confirmed_reservations}</div><div class="kpi-sub">${esc(selectedRestName)} · Table assigned</div></div>
+            <div class="kpi-card"><div class="kpi-label">Guests Expected</div><div class="kpi-value">${c.guests_expected}</div><div class="kpi-sub">${esc(selectedRestName)} · Confirmed &amp; Seated</div></div>
             <div class="kpi-card"><div class="kpi-label">Peak Occupancy (19:00–20:30)</div><div class="kpi-value">${c.occupancy_rate_pct}%</div><div class="kpi-sub">${c.available_tables_peak} of ${c.active_tables} tables free</div></div>
-            <div class="kpi-card"><div class="kpi-label">Recorded Revenue (Demo)</div><div class="kpi-value">₹${Number(c.recorded_revenue || 0).toLocaleString('en-IN')}</div><div class="kpi-sub">Paid deposits</div></div>
-            <div class="kpi-card"><div class="kpi-label">Registered Guests</div><div class="kpi-value">${c.total_customers}</div><div class="kpi-sub">With 1:1 profiles</div></div>
+            <div class="kpi-card"><div class="kpi-label">Recorded Revenue (Demo)</div><div class="kpi-value">₹${Number(c.recorded_revenue || 0).toLocaleString('en-IN')}</div><div class="kpi-sub">${esc(selectedRestName)} · Paid deposits</div></div>
+            <div class="kpi-card"><div class="kpi-label">Registered Guests</div><div class="kpi-value">${c.total_customers}</div><div class="kpi-sub">Global · With 1:1 profiles</div></div>
           </div>
 
           <div class="grid-2">
@@ -329,15 +332,15 @@
               </div>
               <form id="assignForm" class="form-grid">
                 <label>Pending Reservation <select name="rid" id="assignRidSelect" required>${pendingOpts || resOpts}</select></label>
-                <label>Dining Table <select name="tid" required>${tbls.rows.map(t => `<option value="${t.id}">T${t.table_number} (Rest #${t.restaurant_id} · ${t.capacity} seats · ${t.status})</option>`).join('')}</select></label>
+                <label>Eligible Dining Table <select name="tid" id="assignTidSelect" required>${tbls.rows.map(t => `<option value="${t.id}">T${t.table_number} (Rest #${t.restaurant_id} · ${t.capacity} seats · ${t.status})</option>`).join('')}</select></label>
                 <button class="btn primary" type="submit">Confirm &amp; Assign Table</button>
               </form>
               <p class="muted mt-1" id="assignHint">${pendingRows.length ? `${pendingRows.length} pending reservation(s) awaiting table assignment.` : 'All reservations currently processed.'}</p>
               <hr style="border:0;border-top:1px solid var(--border);margin:14px 0">
               <form id="lifecycleForm" class="form-grid">
-                <label>Reservation <select name="rid" required>${resOpts}</select></label>
-                <label>Action
-                  <select name="op">
+                <label>Reservation <select name="rid" id="lifeRidSelect" required>${resOpts}</select></label>
+                <label>Valid Action
+                  <select name="op" id="lifeOpSelect">
                     <option value="seat">Seat Guests (Confirmed → Seated)</option>
                     <option value="complete">Complete Service (→ Completed)</option>
                     <option value="cancel">Cancel Booking (→ Cancelled + RefundPending)</option>
@@ -380,6 +383,45 @@
 
         if (token !== state.version) return;
         content.innerHTML = html;
+
+        const bookById = Object.fromEntries(books.rows.map(b => [String(b.id), b]));
+        async function syncEligibleTables() {
+          const rid = $('#assignRidSelect')?.value;
+          const b = bookById[rid];
+          const tidSel = $('#assignTidSelect');
+          const hint = $('#assignHint');
+          if (!b || !tidSel) return;
+          try {
+            const q = new URLSearchParams({ restaurant: b.restaurant_id, start: b.start_time, end: b.end_time, party: b.party_size });
+            const avail = await api('available-tables?' + q.toString());
+            if (avail.rows.length) {
+              tidSel.innerHTML = avail.rows.map(t => `<option value="${t.id}">T${t.table_number} (${t.capacity} seats · ${esc(t.shape)})</option>`).join('');
+              if (hint) hint.textContent = `${avail.rows.length} eligible active table(s) at ${b.restaurant} for ${b.party_size} guests.`;
+            } else {
+              tidSel.innerHTML = '<option value="">No eligible tables free for this interval</option>';
+              if (hint) hint.textContent = `No active tables at ${b.restaurant} with >= ${b.party_size} seats free for ${b.start_time}.`;
+            }
+          } catch (_) { /* keep existing options */ }
+        }
+        function syncLifecycleOps() {
+          const rid = $('#lifeRidSelect')?.value;
+          const b = bookById[rid];
+          const opSel = $('#lifeOpSelect');
+          if (!b || !opSel) return;
+          const allowed = {
+            Pending: [['cancel', 'Cancel Booking (Pending → Cancelled)']],
+            Confirmed: [['seat', 'Seat Guests (Confirmed → Seated)'], ['complete', 'Complete Service (→ Completed)'], ['cancel', 'Cancel Booking (→ Cancelled + RefundPending)'], ['noshow', 'Mark No-show (→ No-show)']],
+            Seated: [['complete', 'Complete Service (Seated → Completed)'], ['noshow', 'Mark No-show (→ No-show)']],
+          }[b.status] || [];
+          opSel.innerHTML = allowed.length
+            ? allowed.map(([v, lbl]) => `<option value="${v}">${lbl}</option>`).join('')
+            : `<option value="">No transitions from ${esc(b.status)}</option>`;
+        }
+        $('#assignRidSelect')?.addEventListener('change', syncEligibleTables);
+        $('#lifeRidSelect')?.addEventListener('change', syncLifecycleOps);
+        syncEligibleTables();
+        syncLifecycleOps();
+
         $('#btnResFilterApply')?.addEventListener('click', () => {
           state.resFilter = { search: $('#resSearchIn').value, status: $('#resStatusIn').value, restaurant: $('#resRestFilterIn').value, page: 1 };
           renderPage();
@@ -756,13 +798,12 @@
                 <pre class="code-block">${highlightSQL(current.sql)}</pre>
                 <p><strong>Explanation:</strong> ${esc(current.explanation)}</p>
                 <p class="muted"><strong>Key Clauses:</strong> ${esc(current.clauses)} | <strong>Expected:</strong> ${esc(current.expected)}</p>
-                ${current.viva?.length ? `<details class="mt-1"><summary style="cursor:pointer;color:var(--forest);font-weight:600">Viva Preparation Q&amp;A</summary><ul>${current.viva.map(v => `<li>${esc(v)}</li>`).join('')}</ul></details>` : ''}
                 <div id="sqlResultOut" class="mt-2"></div>
               </div>
 
               <div class="card">
                 <div class="card-head">
-                  <div><h2>Controlled Triggers, Transactions &amp; DML Sandbox</h2><p>Safely executes COMMIT, ROLLBACK, DML, and Trigger rejections without corrupting live bookings.</p></div>
+                  <div><h2>Controlled Triggers, Transactions &amp; DML Sandbox</h2><p>Isolated from the read-only catalog above — safely executes COMMIT, ROLLBACK, DML, and Trigger validations without leaving test clutter.</p></div>
                 </div>
                 <div class="flex-row">
                   <button class="btn secondary btn-sm" data-sandbox="dml">DML (INSERT/UPDATE/DELETE)</button>
@@ -792,7 +833,7 @@
                 <span class="badge ok">${res.row_count} row(s)</span>
                 <span class="badge info">${res.elapsed_ms} ms</span>
               </div>
-              ${renderTable(res.rows, res.columns)}`;
+              ${res.row_count ? renderTable(res.rows, res.columns) : '<p class="muted">0 rows returned — query executed cleanly against MySQL.</p>'}`;
           } catch (err) { toast(err.message, true); }
         });
 
@@ -812,9 +853,12 @@
 
       if (state.page === 'MongoDB Lab') {
         html = `
-          <div class="card">
+          <div class="card" style="border-left:4px solid var(--gold)">
             <div class="card-head">
-              <div><h2>MongoDB Document &amp; Aggregation Studio</h2><p>Genuine PyMongo execution. Menus and reviews live in MongoDB referencing MySQL <code>restaurant_id</code>.</p></div>
+              <div>
+                <h2>MongoDB Document &amp; Aggregation Studio</h2>
+                <p><strong>Polyglot Role:</strong> MySQL manages authoritative reservations, customers, table assignments, payments, and audits; MongoDB stores flexible restaurant menus, dietary tags, and customer reviews linked via <code>restaurant_id</code>.</p>
+              </div>
               <button class="btn gold" id="btnMongoSeed">Seed Sample Documents</button>
             </div>
             <form id="mongoForm" class="form-grid">
@@ -857,13 +901,20 @@
         content.innerHTML = html;
 
         const showMongo = res => {
+          const beforeHtml = res.before_documents
+            ? `<h4 class="mt-1">Before State</h4><pre class="code-block">${esc(JSON.stringify(res.before_documents, null, 2))}</pre>`
+            : '';
           $('#mongoResultOut').innerHTML = `
             <div class="flex-row">
               <span class="badge ok">${esc(res.operation)}</span>
               <span class="badge info">Collection: ${esc(res.collection)}</span>
               <span class="badge pk">Affected / Returned: ${res.affected}</span>
             </div>
+            ${res.purpose ? `<p class="mt-1"><strong>Purpose:</strong> ${esc(res.purpose)}</p>` : ''}
+            ${res.explanation ? `<p class="muted">${esc(res.explanation)}</p>` : ''}
             <pre class="code-block">${esc(res.shell_query || '')}</pre>
+            ${beforeHtml}
+            ${res.before_documents ? '<h4 class="mt-1">After / Result State</h4>' : ''}
             <pre class="code-block">${esc(JSON.stringify(res.documents, null, 2))}</pre>`;
         };
 

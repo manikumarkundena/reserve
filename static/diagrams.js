@@ -109,21 +109,23 @@ window.ReserveDiagrams = (function () {
       const attrLinks = [
         [150, 120, 56, 52], [150, 120, 150, 42], [150, 120, 244, 52],
         [950, 120, 856, 52], [950, 120, 950, 42], [950, 120, 1044, 52],
-        [150, 340, 46, 294], [150, 340, 44, 340], [150, 340, 46, 386],
+        [150, 310, 46, 268], [150, 310, 44, 310], [150, 310, 46, 352],
         [950, 340, 1064, 294], [950, 340, 1066, 340], [950, 340, 1064, 386],
-        [550, 190, 456, 114], [550, 190, 550, 102], [550, 190, 644, 114],
-        [240, 540, 146, 626], [240, 540, 240, 636], [240, 540, 334, 626],
-        [860, 540, 766, 626], [860, 540, 860, 636], [860, 540, 954, 626],
+        [550, 190, 440, 114], [550, 190, 515, 92], [550, 190, 595, 92], [550, 190, 668, 114],
+        [430, 420, 350, 510], [430, 420, 495, 510],
+        [660, 540, 575, 626], [660, 540, 660, 636], [660, 540, 745, 626],
+        [880, 540, 795, 626], [880, 540, 880, 636], [880, 540, 965, 626],
       ];
       attrsSvg += attrLinks.map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#B8C4BA" stroke-width="1.1"/>`).join('');
       attrsSvg += [
         attr(56, 52, 'id', 'pk'), attr(150, 42, 'name'), attr(244, 52, 'location'),
         attr(856, 52, 'id', 'pk'), attr(950, 42, 'name'), attr(1044, 52, 'email (UK)'),
-        attr(46, 294, 'id', 'pk'), attr(44, 340, 'table_no'), attr(46, 386, 'capacity'),
+        attr(46, 268, 'id', 'pk'), attr(44, 310, 'table_no'), attr(46, 352, 'capacity'),
         attr(1064, 294, 'customer_id', 'pk'), attr(1066, 340, 'seating_pref'), attr(1064, 386, 'dietary_pref'),
-        attr(456, 114, 'id', 'pk'), attr(550, 102, 'start / end'), attr(644, 114, 'party_size'),
-        attr(146, 626, 'id', 'pk'), attr(240, 636, 'amount'), attr(334, 626, 'status'),
-        attr(766, 626, 'change_no', 'partial'), attr(860, 636, 'old_status'), attr(954, 626, 'new_status'),
+        attr(440, 114, 'id', 'pk'), attr(515, 92, 'start_time'), attr(595, 92, 'end_time'), attr(668, 114, 'party_size'),
+        attr(350, 510, 'reservation_id', 'pk'), attr(495, 510, 'table_id (FK)'),
+        attr(575, 626, 'id', 'pk'), attr(660, 636, 'amount'), attr(745, 626, 'status'),
+        attr(795, 626, 'change_no', 'partial'), attr(880, 636, 'old_status'), attr(965, 626, 'new_status'),
       ].join('');
     }
 
@@ -131,41 +133,41 @@ window.ReserveDiagrams = (function () {
       <rect width="${w}" height="${h}" fill="#FCFBF7"/>
       <text x="24" y="28" font-family="Georgia,serif" font-size="16" fill="#102E26">Reservé — Conceptual ER Diagram (Chen Notation · ${isDetailed ? 'Detailed' : 'Compact'})</text>
       ${attrsSvg}
-      <!-- Relationships & Cardinalities -->
-      ${link(150, 144, 150, 204, '1', 166, 178)}
-      ${link(150, 260, 150, 316, 'N', 166, 290, true)}
+      <!-- Relationships & Cardinalities (Zero-crossing layout) -->
+      ${link(150, 144, 150, 187, '1', 166, 168)}
+      ${link(150, 243, 150, 286, 'N', 166, 266, true)}
       ${link(226, 120, 296, 155, '1', 262, 125)}
       ${link(404, 170, 472, 190, 'N', 438, 165, true)}
       ${link(950, 144, 950, 204, '1', 966, 178)}
       ${link(950, 260, 950, 316, '1', 966, 290, true)}
       ${link(874, 120, 804, 155, '1', 838, 125)}
       ${link(696, 170, 628, 190, 'N', 662, 165, true)}
-      ${link(550, 216, 550, 272, '1', 566, 245)}
-      ${link(550, 328, 550, 376, '0..1', 572, 354)}
-      ${link(226, 340, 315, 385, '1', 265, 350)}
-      ${link(425, 385, 472, 400, 'N', 448, 376)}
-      ${link(490, 216, 305, 455, '1', 415, 315)}
-      ${link(265, 495, 240, 516, 'N', 238, 502, true)}
-      ${link(610, 216, 735, 380, '1', 680, 295)}
-      ${link(790, 435, 860, 514, 'N', 835, 475, true)}
+      ${link(525, 216, 480, 282, '1', 515, 250)}
+      ${link(465, 338, 430, 396, '0..1', 468, 368)}
+      ${link(150, 334, 215, 392, '1', 175, 372)}
+      ${link(285, 420, 352, 420, 'N', 318, 408)}
+      ${link(568, 216, 610, 356, '1', 598, 285)}
+      ${link(628, 412, 660, 516, 'N', 656, 464, true)}
+      ${link(605, 216, 750, 356, '1', 686, 275)}
+      ${link(792, 412, 880, 514, 'N', 848, 462, true)}
 
       <!-- Entities & Diamonds -->
       ${entity(150, 120, 'Restaurant')}
-      ${diamond(150, 232, 'Owns')}
-      ${entity(150, 340, 'DiningTable')}
+      ${diamond(150, 215, 'Owns')}
+      ${entity(150, 310, 'DiningTable')}
       ${diamond(350, 160, 'Hosts')}
       ${entity(550, 190, 'Reservation', false, true)}
       ${diamond(750, 160, 'Makes')}
       ${entity(950, 120, 'Customer')}
       ${diamond(950, 232, 'Has Profile')}
       ${entity(950, 340, 'CustomerProfile')}
-      ${diamond(550, 300, 'Assigned To')}
-      ${entity(550, 400, 'TableAssignment')}
-      ${diamond(365, 385, 'Uses Table')}
-      ${diamond(280, 470, 'Paid By')}
-      ${entity(240, 540, 'Payment')}
-      ${diamond(765, 408, 'Audits', true)}
-      ${entity(860, 540, 'ReservationAudit', true)}
+      ${diamond(475, 310, 'Assigned To')}
+      ${entity(430, 420, 'TableAssignment')}
+      ${diamond(225, 420, 'Uses Table')}
+      ${diamond(618, 384, 'Paid By')}
+      ${entity(660, 540, 'Payment')}
+      ${diamond(775, 384, 'Audits', true)}
+      ${entity(880, 540, 'ReservationAudit', true)}
     </svg>`;
   }
 
