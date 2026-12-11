@@ -8,6 +8,43 @@ window.ReserveDiagrams = (function () {
       innerEl.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
     }
 
+    function toggleFullscreen(force) {
+      const next = typeof force === 'boolean' ? force : !stageEl.classList.contains('fullscreen');
+      stageEl.classList.toggle('fullscreen', next);
+    }
+
+    // Floating fullscreen controls (always visible in fullscreen mode)
+    let fsBar = stageEl.querySelector('.diagram-fs-bar');
+    if (!fsBar) {
+      fsBar = document.createElement('div');
+      fsBar.className = 'diagram-fs-bar';
+      fsBar.innerHTML = `
+        <button type="button" class="btn btn-sm secondary" data-fs-act="zoom-in" title="Zoom In">+ Zoom</button>
+        <button type="button" class="btn btn-sm secondary" data-fs-act="zoom-out" title="Zoom Out">- Zoom</button>
+        <button type="button" class="btn btn-sm secondary" data-fs-act="reset" title="Reset View">Fit</button>
+        <button type="button" class="btn btn-sm primary" data-fs-act="close" title="Exit Fullscreen (Esc)">✕ Exit Fullscreen</button>
+      `;
+      stageEl.appendChild(fsBar);
+    }
+
+    fsBar.addEventListener('mousedown', e => e.stopPropagation());
+    fsBar.addEventListener('click', e => {
+      e.stopPropagation();
+      const act = e.target.closest('[data-fs-act]')?.dataset.fsAct;
+      if (!act) return;
+      if (act === 'zoom-in') { scale = Math.min(2.8, scale * 1.2); apply(); }
+      if (act === 'zoom-out') { scale = Math.max(0.4, scale * 0.82); apply(); }
+      if (act === 'reset') { scale = 1; tx = 0; ty = 0; apply(); }
+      if (act === 'close') { toggleFullscreen(false); }
+    });
+
+    const onKeyDown = e => {
+      if (e.key === 'Escape' && stageEl.classList.contains('fullscreen')) {
+        toggleFullscreen(false);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+
     stageEl.addEventListener('wheel', e => {
       e.preventDefault();
       const delta = e.deltaY < 0 ? 1.12 : 0.89;
@@ -16,6 +53,7 @@ window.ReserveDiagrams = (function () {
     }, { passive: false });
 
     stageEl.addEventListener('mousedown', e => {
+      if (e.target.closest('.diagram-fs-bar')) return;
       dragging = true;
       sx = e.clientX - tx;
       sy = e.clientY - ty;
@@ -35,7 +73,7 @@ window.ReserveDiagrams = (function () {
         if (act === 'zoom-in') { scale = Math.min(2.8, scale * 1.2); apply(); }
         if (act === 'zoom-out') { scale = Math.max(0.4, scale * 0.82); apply(); }
         if (act === 'reset') { scale = 1; tx = 0; ty = 0; apply(); }
-        if (act === 'fullscreen') { stageEl.classList.toggle('fullscreen'); }
+        if (act === 'fullscreen') { toggleFullscreen(); }
         if (act === 'export-svg') {
           const svg = innerEl.querySelector('svg');
           if (!svg) return;
